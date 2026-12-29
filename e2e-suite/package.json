@@ -1,0 +1,14 @@
+{
+  "name": "nextjs-e2e-suite",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test:e2e": "e2e run",
+    "typecheck": "../node_modules/.bin/tsc -p ."
+  },
+  "devDependencies": {
+    "@e2e-dev/web": "0.17.2",
+    "e2b": "2.68.0",
+    "e2e": "0.26.1"
+  }
+}
