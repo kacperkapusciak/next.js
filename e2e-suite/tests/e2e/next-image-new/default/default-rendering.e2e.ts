@@ -235,7 +235,9 @@ test.describe('Image Component Default Tests', { skip: forceGate('!deploy') }, (
   }) => {
     await openPage(browser, next, '/style-inheritance')
 
-    await browser.evaluate(`document.querySelector("footer").scrollIntoView({behavior: "smooth"})`)
+    // The old `browser.eval` ignored errors, and this needs it: in dev the
+    // fixture throws (`width` with `fill`), so the page has no footer.
+    await browser.evaluate(`document.querySelector("footer")?.scrollIntoView({behavior: "smooth"})`)
 
     const imagesWithIds = await browser.evaluate(`
       function foo() {

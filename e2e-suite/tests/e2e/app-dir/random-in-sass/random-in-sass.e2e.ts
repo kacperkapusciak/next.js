@@ -15,8 +15,8 @@ test.describe('random-in-sass', () => {
   test('should work using browser', async ({ browser }) => {
     await openPage(browser, next, '/')
     await expect(browser.locator('p').first()).toHaveText('Hello World')
-    expect(
-      await browser.evaluate(() => getComputedStyle(document.querySelector('p')!).color)
-    ).toBe('rgb(0, 255, 0)')
+    expect(await browser.evaluate(() => getComputedStyle(document.querySelector('p')!).color)).toBe(
+      'rgb(0, 255, 0)'
+    )
   })
 })

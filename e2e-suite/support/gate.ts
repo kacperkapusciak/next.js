@@ -10,9 +10,8 @@ type ResolvedConfig = Parameters<
 const { requireFromRepo, setup } = createRequire(import.meta.url)('./repo-require.cjs')
 await setup()
 const { getCondition }: Conditions = requireFromRepo('./test/lib/gate/conditions.ts')
-const { evaluate, parse }: typeof import('../../test/lib/gate/expr.ts') = requireFromRepo(
-  './test/lib/gate/expr.ts'
-)
+const { evaluate, parse }: typeof import('../../test/lib/gate/expr.ts') =
+  requireFromRepo('./test/lib/gate/expr.ts')
 const { setGateTestContext }: typeof import('../../test/lib/gate/test-context.ts') =
   requireFromRepo('./test/lib/gate/test-context.ts')
 

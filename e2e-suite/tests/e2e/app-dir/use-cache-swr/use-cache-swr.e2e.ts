@@ -2,72 +2,17 @@
 // Sandbox: fresh
 import { randomUUID } from 'node:crypto'
 import { test } from '@e2e-dev/web'
-import cheerio from 'cheerio'
 import { expect } from 'e2e'
 import escapeStringRegexp from 'escape-string-regexp'
-import stripAnsi from 'strip-ansi'
 import { forceGate } from '../../../../support/gate.ts'
-import { createNextApp, isNextDev, type NextApp } from '../../../../support/next-app.ts'
 import { openPage } from '../../../../support/open.ts'
-import { loadRepoHelper } from '../../../../support/overlay.ts'
-
-const { findPort } = await loadRepoHelper<
-  typeof import('../../../../../test/lib/next-test-utils.ts')
->('test/lib/next-test-utils.ts')
-const { createTestDataServer } = await loadRepoHelper<
-  typeof import('../../../../../test/lib/test-data-service/writer.ts')
->('test/lib/test-data-service/writer.ts')
-
-function getCacheOutput(output: string) {
-  return stripAnsi(output)
-    .split('\n')
-    .filter((line) => !line.includes(' Cache '))
-    .join('\n')
-}
-
-// `toIncludeRepeated()` compiles its argument as a regular expression too.
-const countMatches = (text: string, pattern: string) =>
-  text.match(new RegExp(pattern, 'g'))?.length ?? 0
-
-async function render$(next: NextApp, pathname: string) {
-  return cheerio.load(await (await fetch(next.url + pathname)).text())
-}
+import { render$ } from '../../element-reads.util.ts'
+import { countMatches, getCacheOutput, setupUseCacheSWR } from './use-cache-swr.util.ts'
 
 // TODO(deploy-test-completion): Re-enable this suite in deploy mode.
 // It likely asserts local CLI or runtime output that deploy tests do not expose.
 test.describe('use-cache-swr', { skip: forceGate('!deploy') }, () => {
-  const env: Record<string, string> = { NEXT_PRIVATE_DEBUG_CACHE: '1' }
-  const next = createNextApp({
-    source: 'test/e2e/app-dir/use-cache-swr/use-cache-swr.test.ts',
-    setup: { skipStart: true, env },
-  })
-
-  // `setupUseCacheSWR()`, without the held responses that only its other tests use.
-  const dataRequestCountsByKey = new Map<string, number>()
-  let dataServer: ReturnType<typeof createTestDataServer>
-
-  test.beforeAll(async () => {
-    dataServer = createTestDataServer((key, response) => {
-      const requestCount = (dataRequestCountsByKey.get(key) ?? 0) + 1
-      dataRequestCountsByKey.set(key, requestCount)
-      response.resolve(`${key}-v${requestCount}`)
-    })
-    const port = await findPort()
-    dataServer.listen(port)
-    env.TEST_DATA_SERVICE_URL = `http://localhost:${port}`
-    await next.start()
-    await next.call('start')
-    if (isNextDev) {
-      // Compile both pages before `warmData()` creates the entries under test.
-      // Neither request has an `id`, so both pages skip their cached functions.
-      await next.call('render', '/caller-context')
-      await next.call('render', '/caller-context/foreground-first')
-    }
-  })
-  test.afterAll(async () => {
-    dataServer?.close()
-    await next.stop()
-  })
+  const { next } = setupUseCacheSWR('test/e2e/app-dir/use-cache-swr/use-cache-swr.test.ts')
 
   let outputIndex: number
 

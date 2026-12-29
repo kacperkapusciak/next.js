@@ -24,6 +24,8 @@ test.describe('emotion SWC option', () => {
     await openPage(browser, next, '/')
 
     await browser.locator('#test-element').waitFor()
-    expect(await computedCss(browser, '#test-element', 'background-color')).toBe('rgb(255, 192, 203)')
+    expect(await computedCss(browser, '#test-element', 'background-color')).toBe(
+      'rgb(255, 192, 203)'
+    )
   })
 })

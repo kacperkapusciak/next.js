@@ -128,9 +128,7 @@ test.describe('hmr-refresh-before-hydration', () => {
       // Report two changes while the router is still blocked, so the early
       // refresh requests have to be coalesced.
       for (const [index, text] of ['after-1', 'after-2'].entries()) {
-        await next.patchFile('app/page.tsx', (content) =>
-          content!.replace(/>[^<]*</, `>${text}<`)
-        )
+        await next.patchFile('app/page.tsx', (content) => content!.replace(/>[^<]*</, `>${text}<`))
         await expect
           .poll(() => countServerComponentChanges(p), { timeout: 10_000 })
           .toBeGreaterThan(index)

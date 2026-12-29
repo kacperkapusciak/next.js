@@ -16,7 +16,9 @@ test.describe('hook-function-names', () => {
 
     await browser.locator('button').first().click()
 
-    await expectCollapsedRedbox(browser, `
+    await expectCollapsedRedbox(
+      browser,
+      `
      {
        "description": "Kaputt!",
        "environmentLabel": null,
@@ -31,13 +33,18 @@ test.describe('hook-function-names', () => {
          "Page app/button/page.tsx (18:10)",
        ],
      }
-    `)
+    `
+    )
   })
 
-  test('should show readable hook names in stacks for default-exported components', async ({ browser }) => {
+  test('should show readable hook names in stacks for default-exported components', async ({
+    browser,
+  }) => {
     await openPage(browser, next, '/')
 
-    await expectRedbox(browser, `
+    await expectRedbox(
+      browser,
+      `
      {
        "description": "error in useEffect",
        "environmentLabel": null,
@@ -49,6 +56,7 @@ test.describe('hook-function-names', () => {
          "Page.useEffect app/page.tsx (7:11)",
        ],
      }
-    `)
+    `
+    )
   })
 })

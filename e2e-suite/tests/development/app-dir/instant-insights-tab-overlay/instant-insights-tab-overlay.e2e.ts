@@ -1,4 +1,5 @@
 // Ported from test/development/app-dir/instant-insights-tab-overlay/instant-insights-tab-overlay.test.ts
+// Sandbox: fresh
 import { test, type Browser } from '@e2e-dev/web'
 import { expect } from 'e2e'
 import { createNextApp } from '../../../../support/next-app.ts'
@@ -6,6 +7,10 @@ import { openPage } from '../../../../support/open.ts'
 import { overlay } from '../../../../support/overlay.ts'
 
 type JsonValue = Parameters<Browser['evaluate']>[1]
+
+// Polls like the old `retry()`. The badge shows its count before the overlay has
+// rendered, and the checks right after a retry read the overlay once.
+const retryOptions = { timeout: 3_000, intervals: [500] }
 
 const devToolsIndicator = (browser: Browser) =>
   browser.locator('nextjs-portal [data-nextjs-dev-tools-button]:visible')
@@ -77,9 +82,9 @@ test.describe('instant insights tab overlay', () => {
 
   function getErrorOverlayNavLayout(browser: Browser) {
     return evalInPortal(browser, (root) => {
-      const nav = [
-        ...root.querySelectorAll('[data-nextjs-error-overlay-nav]'),
-      ].find((element: Element) => element.getBoundingClientRect().width > 0)
+      const nav = [...root.querySelectorAll('[data-nextjs-error-overlay-nav]')].find(
+        (element: Element) => element.getBoundingClientRect().width > 0
+      )
       const left = nav?.querySelector('[data-side="left"]')
       const right = nav?.querySelector('[data-side="right"]')
       const leftContent = left?.firstElementChild
@@ -113,9 +118,7 @@ test.describe('instant insights tab overlay', () => {
       if (!bar) return null
       const tabs = bar.querySelectorAll('.error-overlay-tab')
       const parseTotal = (tab: Element | undefined) => {
-        const totalEl = tab?.querySelector(
-          '.error-overlay-pagination-count > span:last-child'
-        )
+        const totalEl = tab?.querySelector('.error-overlay-pagination-count > span:last-child')
         return parseInt(totalEl?.textContent || '0', 10)
       }
       return {
@@ -130,9 +133,7 @@ test.describe('instant insights tab overlay', () => {
       const bar = root.querySelector('[data-nextjs-error-overlay-tab-bar]')
       if (!bar) return null
       const tabs = [...bar.querySelectorAll('.error-overlay-tab')]
-      const activeIndex = tabs.findIndex(
-        (tab) => tab.getAttribute('data-active') === 'true'
-      )
+      const activeIndex = tabs.findIndex((tab) => tab.getAttribute('data-active') === 'true')
       if (activeIndex === -1) return null
       return activeIndex === 0 ? 'errors' : 'instant'
     })
@@ -143,13 +144,11 @@ test.describe('instant insights tab overlay', () => {
       const bar = root.querySelector('[data-nextjs-error-overlay-tab-bar]')
       if (!bar) return null
       const variants = ['errors', 'instant'] as const
-      return [...bar.querySelectorAll('.error-overlay-tab')].map(
-        (tab: any, index: number) => ({
-          variant: variants[index],
-          disabled: tab.disabled === true,
-          active: tab.getAttribute('data-active') === 'true',
-        })
-      )
+      return [...bar.querySelectorAll('.error-overlay-tab')].map((tab: any, index: number) => ({
+        variant: variants[index],
+        disabled: tab.disabled === true,
+        active: tab.getAttribute('data-active') === 'true',
+      }))
     })
   }
 
@@ -187,10 +186,12 @@ test.describe('instant insights tab overlay', () => {
         badge: 'grab',
         mark: 'grab',
       })
-    }).toPass({ timeout: 3_000 })
+    }).toPass(retryOptions)
   })
 
-  test('should show a red pill and no tab bar when only an Issue is present', async ({ browser }) => {
+  test('should show a red pill and no tab bar when only an Issue is present', async ({
+    browser,
+  }) => {
     await openPage(browser, next, '/issue-only')
 
     await expect(async () => {
@@ -199,7 +200,7 @@ test.describe('instant insights tab overlay', () => {
       expect(state!.hasError).toBe(true)
       expect(state!.insightsOnly).toBe(false)
       expect(state!.text).toMatch(/1\s*Issue/i)
-    }).toPass({ timeout: 3_000 })
+    }).toPass(retryOptions)
 
     expect(await hasErrorOverlayTabBar(browser)).toBe(false)
   })
@@ -209,7 +210,7 @@ test.describe('instant insights tab overlay', () => {
 
     await expect(async () => {
       expect((await getIndicatorPillState(browser))?.text).toMatch(/1\s*Issue/i)
-    }).toPass({ timeout: 3_000 })
+    }).toPass(retryOptions)
 
     await browser.setViewport({ width: 767, height: 844 })
     await clickIndicatorPill(browser)
@@ -219,12 +220,10 @@ test.describe('instant insights tab overlay', () => {
       expect(layout).not.toBeNull()
       expect(Math.abs(layout!.rightTop - layout!.leftTop)).toBeLessThan(4)
       expect(
-        Math.abs(
-          layout!.navRightEdge - layout!.rightEdge - layout!.navPaddingRight
-        )
+        Math.abs(layout!.navRightEdge - layout!.rightEdge - layout!.navPaddingRight)
       ).toBeLessThan(2)
       expect(layout!.scrollWidth).toBe(layout!.clientWidth)
-    }).toPass({ timeout: 3_000 })
+    }).toPass(retryOptions)
 
     await browser.setViewport({ width: 390, height: 844 })
     const mobileLayout = (await getErrorOverlayNavLayout(browser))!
@@ -245,12 +244,10 @@ test.describe('instant insights tab overlay', () => {
       expect(Math.abs(layout!.rightLeft - layout!.leftEdge)).toBeLessThan(2)
       expect(layout!.rightTop - layout!.leftBottom).toBeCloseTo(8, 0)
       expect(
-        Math.abs(
-          layout!.navBottomEdge - layout!.rightBottom - layout!.navPaddingBottom
-        )
+        Math.abs(layout!.navBottomEdge - layout!.rightBottom - layout!.navPaddingBottom)
       ).toBeLessThan(2)
       expect(layout!.scrollWidth).toBe(layout!.clientWidth)
-    }).toPass({ timeout: 3_000 })
+    }).toPass(retryOptions)
   })
 
   test('should show an amber pill when only an Insight is present', async ({ browser }) => {
@@ -263,7 +260,7 @@ test.describe('instant insights tab overlay', () => {
       expect(state!.hasError).toBe(false)
       expect(state!.insightsOnly).toBe(true)
       expect(state!.text).toMatch(/1\s*Insight/i)
-    }).toPass({ timeout: 3_000 })
+    }).toPass(retryOptions)
 
     expect(await hasErrorOverlayTabBar(browser)).toBe(true)
     expect(await getActiveErrorOverlayTab(browser)).toBe('instant')
@@ -298,7 +295,7 @@ test.describe('instant insights tab overlay', () => {
       expect(await overlay(browser).getRedboxDescription()).toContain(
         'Crash after viewing an Insight'
       )
-    }).toPass({ timeout: 3_000 })
+    }).toPass(retryOptions)
   })
 
   test('should not switch tabs when clicking a disabled tab', async ({ browser }) => {
@@ -307,7 +304,7 @@ test.describe('instant insights tab overlay', () => {
 
     await expect(async () => {
       expect(await getActiveErrorOverlayTab(browser)).toBe('instant')
-    }).toPass({ timeout: 3_000 })
+    }).toPass(retryOptions)
 
     await clickIssuesTab(browser)
     expect(await getActiveErrorOverlayTab(browser)).toBe('instant')
@@ -320,7 +317,7 @@ test.describe('instant insights tab overlay', () => {
     await expect(async () => {
       const state = await getIndicatorPillState(browser)
       expect(state?.text).toMatch(/1\s*Issue/i)
-    }).toPass({ timeout: 3_000 })
+    }).toPass(retryOptions)
 
     await browser.evaluate('(history.back(), null)')
     await browser.locator('a[href="/insight-only"]').first().waitFor({ timeout: 10_000 })
@@ -329,7 +326,7 @@ test.describe('instant insights tab overlay', () => {
     await expect(async () => {
       const counts = await getErrorOverlayTabCounts(browser)
       expect(counts).toEqual({ errors: 1, instant: 1 })
-    }).toPass({ timeout: 3_000 })
+    }).toPass(retryOptions)
 
     const pill = await getIndicatorPillState(browser)
     expect(pill?.hasError).toBe(true)
@@ -349,9 +346,7 @@ test.describe('instant insights tab overlay', () => {
 
     if (
       !(await evalInPortal(browser, (root: ShadowRoot) =>
-        Boolean(
-          root.querySelector('[data-nextjs-dialog-root][data-rendered="true"]')
-        )
+        Boolean(root.querySelector('[data-nextjs-dialog-root][data-rendered="true"]'))
       ))
     ) {
       await clickIndicatorPill(browser)
@@ -359,25 +354,19 @@ test.describe('instant insights tab overlay', () => {
     await expect(async () => {
       expect(
         await evalInPortal(browser, (root: ShadowRoot) =>
-          Boolean(
-            root.querySelector(
-              '[data-nextjs-dialog-root][data-rendered="true"]'
-            )
-          )
+          Boolean(root.querySelector('[data-nextjs-dialog-root][data-rendered="true"]'))
         )
       ).toBe(true)
-    }).toPass({ timeout: 3_000 })
+    }).toPass(retryOptions)
     await evalInPortal(browser, (root: ShadowRoot) => {
-      root
-        .querySelector('[data-nextjs-dialog-root]')
-        ?.setAttribute('data-test-open-dialog', '')
+      root.querySelector('[data-nextjs-dialog-root]')?.setAttribute('data-test-open-dialog', '')
       return null
     })
 
     await clickInsightsTab(browser)
     await expect(async () => {
       expect(await getActiveErrorOverlayTab(browser)).toBe('instant')
-    }).toPass({ timeout: 3_000 })
+    }).toPass(retryOptions)
 
     for (const tab of ['errors', 'instant'] as const) {
       await browser.locator(`[data-issues-tab="${tab}"]`).first().click()
@@ -385,33 +374,24 @@ test.describe('instant insights tab overlay', () => {
         expect(await getActiveErrorOverlayTab(browser)).toBe(tab)
         expect(
           await evalInPortal(browser, (root: ShadowRoot) =>
-            Boolean(
-              root.querySelector(
-                '[data-test-open-dialog][data-rendered="true"]'
-              )
-            )
+            Boolean(root.querySelector('[data-test-open-dialog][data-rendered="true"]'))
           )
         ).toBe(true)
-      }).toPass({ timeout: 3_000 })
+      }).toPass(retryOptions)
     }
 
     await browser.locator('[data-issues-tab="instant"]').first().click()
-    const expandedCursorStyles = await evalInPortal(
-      browser,
-      (root: ShadowRoot) => {
-        const badge = root.querySelector('[data-next-badge]')
-        if (!badge) return null
-        const controls = badge.querySelectorAll('button')
-        return {
-          badge: getComputedStyle(badge).cursor,
-          controlsArePointers:
-            controls.length > 0 &&
-            Array.from(controls).every(
-              (button) => getComputedStyle(button).cursor === 'pointer'
-            ),
-        }
+    const expandedCursorStyles = await evalInPortal(browser, (root: ShadowRoot) => {
+      const badge = root.querySelector('[data-next-badge]')
+      if (!badge) return null
+      const controls = badge.querySelectorAll('button')
+      return {
+        badge: getComputedStyle(badge).cursor,
+        controlsArePointers:
+          controls.length > 0 &&
+          Array.from(controls).every((button) => getComputedStyle(button).cursor === 'pointer'),
       }
-    )
+    })
     expect(expandedCursorStyles).toEqual({
       badge: 'default',
       controlsArePointers: true,
@@ -419,24 +399,26 @@ test.describe('instant insights tab overlay', () => {
     await browser.locator('[data-issues-collapse]').first().click()
     await expect(async () => {
       expect(await browser.locator('[data-collapsed-count]').first().textContent()).toBe('2')
-      expect(
-        await browser.locator('#next-logo').first().getAttribute('aria-label')
-      ).toBe('Show 2 diagnostics')
+      expect(await browser.locator('#next-logo').first().getAttribute('aria-label')).toBe(
+        'Show 2 diagnostics'
+      )
       expect(await getBadgeCursors(browser)).toEqual({
         badge: 'grab',
         mark: 'grab',
       })
-    }).toPass({ timeout: 3_000 })
+    }).toPass(retryOptions)
   })
 
-  test('should clear the Insight when navigating away from the offending route', async ({ browser }) => {
+  test('should clear the Insight when navigating away from the offending route', async ({
+    browser,
+  }) => {
     await openPage(browser, next, '/')
     await browser.locator('a[href="/insight-only"]').first().click()
 
     await expect(async () => {
       const state = await getIndicatorPillState(browser)
       expect(state?.text).toMatch(/1\s*Insight/i)
-    }).toPass({ timeout: 3_000 })
+    }).toPass(retryOptions)
 
     await browser.evaluate('(history.back(), null)')
     await browser.locator('a[href="/insight-only"]').first().waitFor({ timeout: 10_000 })
@@ -446,48 +428,42 @@ test.describe('instant insights tab overlay', () => {
       expect(state).not.toBeNull()
       expect(state!.hasError).toBe(false)
       expect(state!.insightsOnly).toBe(false)
-    }).toPass({ timeout: 3_000 })
+    }).toPass(retryOptions)
   })
 
-  test('should restore a collapsed badge, hide current diagnostics, and show new diagnostics', async ({ browser }) => {
+  test('should restore a collapsed badge, hide current diagnostics, and show new diagnostics', async ({
+    browser,
+  }) => {
     await openPage(browser, next, '/')
     await browser.locator('a[href="/insight-only"]').first().click()
     await expect(async () => {
-      expect((await getIndicatorPillState(browser))?.text).toMatch(
-        /1\s*Insight/i
-      )
-    }).toPass({ timeout: 3_000 })
+      expect((await getIndicatorPillState(browser))?.text).toMatch(/1\s*Insight/i)
+    }).toPass(retryOptions)
     await clickIndicatorPill(browser)
 
     await browser.locator('[aria-label="Collapse badge"]').first().click()
     await expect(async () => {
       expect(await browser.evaluate(`!!document.querySelector('[data-issues]')`)).toBe(false)
-      expect(
-        await evalInPortal(browser, (root) => root.activeElement?.id ?? null)
-      ).toBe('next-logo')
-    }).toPass({ timeout: 3_000 })
+      expect(await evalInPortal(browser, (root) => root.activeElement?.id ?? null)).toBe(
+        'next-logo'
+      )
+    }).toPass(retryOptions)
     // Collapsed, the colored N stands in for the diagnostics: clicking it
     // expands the badge again instead of opening the menu.
     await browser.locator('#next-logo').first().click()
     await expect(async () => {
-      expect((await getIndicatorPillState(browser))?.text).toMatch(
-        /1\s*Insight/i
-      )
-    }).toPass({ timeout: 3_000 })
+      expect((await getIndicatorPillState(browser))?.text).toMatch(/1\s*Insight/i)
+    }).toPass(retryOptions)
     await browser.locator('[data-issues-collapse]').first().click()
     await toggleDevToolsIndicatorPopover(browser)
     await expect(async () => {
-      expect((await getIndicatorPillState(browser))?.text).toMatch(
-        /1\s*Insight/i
-      )
-    }).toPass({ timeout: 3_000 })
+      expect((await getIndicatorPillState(browser))?.text).toMatch(/1\s*Insight/i)
+    }).toPass(retryOptions)
     await toggleDevToolsIndicatorPopover(browser)
     await browser.locator('[role="menuitem"]').filter({ hasText: 'Diagnostics' }).click()
     await expect(async () => {
-      expect((await getIndicatorPillState(browser))?.text).toMatch(
-        /1\s*Insight/i
-      )
-    }).toPass({ timeout: 3_000 })
+      expect((await getIndicatorPillState(browser))?.text).toMatch(/1\s*Insight/i)
+    }).toPass(retryOptions)
 
     await clickIndicatorPill(browser)
     await toggleDevToolsIndicatorPopover(browser)
@@ -504,7 +480,7 @@ test.describe('instant insights tab overlay', () => {
     })
     await expect(async () => {
       expect((await getIndicatorPillState(browser))?.text).toMatch(/Issue/i)
-    }).toPass({ timeout: 3_000 })
+    }).toPass(retryOptions)
     await clickIndicatorPill(browser)
 
     // The menu is directly available beside a diagnostic even when the
@@ -533,7 +509,7 @@ test.describe('instant insights tab overlay', () => {
     })
     await expect(async () => {
       expect((await getIndicatorPillState(browser))?.text).toMatch(/Issue/i)
-    }).toPass({ timeout: 3_000 })
+    }).toPass(retryOptions)
     await clickIndicatorPill(browser)
     await browser.locator('[aria-label="Dismiss badge"]').first().click()
     await expect(devToolsIndicator(browser)).toHaveCount(0, { timeout: 3_000 })

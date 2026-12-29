@@ -139,7 +139,9 @@ test.describe('static-siblings', () => {
       await browser.locator('a[href="/dashboard/789"]').click()
 
       // Verify we're on the dynamic route
-      await expect(browser.locator('#panel-item-page')).toHaveText('Panel item (dynamic in parallel route)')
+      await expect(browser.locator('#panel-item-page')).toHaveText(
+        'Panel item (dynamic in parallel route)'
+      )
 
       // Step 2: Navigate back to the home page
       await browser.back()

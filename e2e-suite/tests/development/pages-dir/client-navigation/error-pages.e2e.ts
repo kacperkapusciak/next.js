@@ -69,9 +69,8 @@ test.describe('Client navigation on error pages', () => {
     test('should should not contain a page script in a 404 page', async ({ browser }) => {
       await openPage(browser, next, '/non-existent')
       const sources = await browser.evaluate(() =>
-        Array.from(
-          document.querySelectorAll('script[src]'),
-          (script) => script.getAttribute('src')!
+        Array.from(document.querySelectorAll('script[src]'), (script) =>
+          script.getAttribute('src')!
         )
       )
       for (const src of sources) {

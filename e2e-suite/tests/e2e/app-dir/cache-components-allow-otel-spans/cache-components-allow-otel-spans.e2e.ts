@@ -29,7 +29,8 @@ async function visibleElement(browser: Browser, selector: string) {
 
 test.describe('cache-components OTEL spans', () => {
   const next = createNextApp({
-    source: 'test/e2e/app-dir/cache-components-allow-otel-spans/cache-components-allow-otel-spans.test.ts',
+    source:
+      'test/e2e/app-dir/cache-components-allow-otel-spans/cache-components-allow-otel-spans.test.ts',
     setup: {
       dependencies,
       // This test sometimes takes longer than the default timeout, extending it bit longer
@@ -41,10 +42,14 @@ test.describe('cache-components OTEL spans', () => {
   test.afterAll(() => next.stop())
 
   if (isNextDev) {
-    test('should allow creating spans during cache component validation without triggering sync IO bailouts - inside a Cache Component - with a novel slug', async ({ browser }) => {
+    test('should allow creating spans during cache component validation without triggering sync IO bailouts - inside a Cache Component - with a novel slug', async ({
+      browser,
+    }) => {
       await openPage(browser, next, '/novel/cache')
       if (isTurbopack) {
-        await expectCollapsedRedbox(browser, `
+        await expectCollapsedRedbox(
+          browser,
+          `
          {
            "description": "A Cache Function (\`use cache\`) was passed to startActiveSpan which means it will receive a Span argument with a possibly random ID on every invocation leading to cache misses. Provide a wrapping function around the Cache Function that does not forward the Span argument to avoid this issue.",
            "environmentLabel": "Cache",
@@ -58,9 +63,12 @@ test.describe('cache-components OTEL spans', () => {
              "Page <anonymous>",
            ],
          }
-        `)
+        `
+        )
       } else {
-        await expectCollapsedRedbox(browser, `
+        await expectCollapsedRedbox(
+          browser,
+          `
          {
            "description": "A Cache Function (\`use cache\`) was passed to startActiveSpan which means it will receive a Span argument with a possibly random ID on every invocation leading to cache misses. Provide a wrapping function around the Cache Function that does not forward the Span argument to avoid this issue.",
            "environmentLabel": "Cache",
@@ -74,7 +82,8 @@ test.describe('cache-components OTEL spans', () => {
              "Page <anonymous>",
            ],
          }
-        `)
+        `
+        )
       }
 
       // Ideally we would assert the cached/loading status of each test case in dev but there are bugs with warmup renders that make this racey
@@ -88,12 +97,16 @@ test.describe('cache-components OTEL spans', () => {
       console.log('t7', await t7.textContent())
       console.log('t8', await t8.textContent())
     })
-    test('should allow creating spans during cache component validation without triggering sync IO bailouts - inside a Cache Component - with a generated slug', async ({ browser }) => {
+    test('should allow creating spans during cache component validation without triggering sync IO bailouts - inside a Cache Component - with a generated slug', async ({
+      browser,
+    }) => {
       // Dev has no build-time page artifact; this case exercises the generated
       // slug.
       await openPage(browser, next, '/prerendered/cache')
       if (isTurbopack) {
-        await expectCollapsedRedbox(browser, `
+        await expectCollapsedRedbox(
+          browser,
+          `
          {
            "description": "A Cache Function (\`use cache\`) was passed to startActiveSpan which means it will receive a Span argument with a possibly random ID on every invocation leading to cache misses. Provide a wrapping function around the Cache Function that does not forward the Span argument to avoid this issue.",
            "environmentLabel": "Cache",
@@ -107,9 +120,12 @@ test.describe('cache-components OTEL spans', () => {
              "Page <anonymous>",
            ],
          }
-        `)
+        `
+        )
       } else {
-        await expectCollapsedRedbox(browser, `
+        await expectCollapsedRedbox(
+          browser,
+          `
          {
            "description": "A Cache Function (\`use cache\`) was passed to startActiveSpan which means it will receive a Span argument with a possibly random ID on every invocation leading to cache misses. Provide a wrapping function around the Cache Function that does not forward the Span argument to avoid this issue.",
            "environmentLabel": "Cache",
@@ -123,7 +139,8 @@ test.describe('cache-components OTEL spans', () => {
              "Page <anonymous>",
            ],
          }
-        `)
+        `
+        )
       }
 
       // Ideally we would assert the cached/loading status of each test case in dev but there are bugs with warmup renders that make this racey
@@ -137,10 +154,14 @@ test.describe('cache-components OTEL spans', () => {
       console.log('t7', await t7.textContent())
       console.log('t8', await t8.textContent())
     })
-    test('should allow creating spans during cache component validation without triggering sync IO bailouts - inside a Server Component - with a novel slug', async ({ browser }) => {
+    test('should allow creating spans during cache component validation without triggering sync IO bailouts - inside a Server Component - with a novel slug', async ({
+      browser,
+    }) => {
       await openPage(browser, next, '/novel/server')
       if (isTurbopack) {
-        await expectCollapsedRedbox(browser, `
+        await expectCollapsedRedbox(
+          browser,
+          `
          {
            "description": "A Cache Function (\`use cache\`) was passed to startActiveSpan which means it will receive a Span argument with a possibly random ID on every invocation leading to cache misses. Provide a wrapping function around the Cache Function that does not forward the Span argument to avoid this issue.",
            "environmentLabel": "Prerender",
@@ -155,9 +176,12 @@ test.describe('cache-components OTEL spans', () => {
              "Page app/[slug]/server/page.tsx (36:7)",
            ],
          }
-        `)
+        `
+        )
       } else {
-        await expectCollapsedRedbox(browser, `
+        await expectCollapsedRedbox(
+          browser,
+          `
          {
            "description": "A Cache Function (\`use cache\`) was passed to startActiveSpan which means it will receive a Span argument with a possibly random ID on every invocation leading to cache misses. Provide a wrapping function around the Cache Function that does not forward the Span argument to avoid this issue.",
            "environmentLabel": "Prerender",
@@ -172,7 +196,8 @@ test.describe('cache-components OTEL spans', () => {
              "Page app/[slug]/server/page.tsx (36:7)",
            ],
          }
-        `)
+        `
+        )
       }
 
       // Ideally we would assert the cached/loading status of each test case in dev but there are bugs with warmup renders that make this racey
@@ -186,12 +211,16 @@ test.describe('cache-components OTEL spans', () => {
       console.log('t7', await t7.textContent())
       console.log('t8', await t8.textContent())
     })
-    test('should allow creating spans during cache component validation without triggering sync IO bailouts - inside a Server Component - with a generated slug', async ({ browser }) => {
+    test('should allow creating spans during cache component validation without triggering sync IO bailouts - inside a Server Component - with a generated slug', async ({
+      browser,
+    }) => {
       // Dev has no build-time page artifact; this case exercises the generated
       // slug.
       await openPage(browser, next, '/prerendered/server')
       if (isTurbopack) {
-        await expectCollapsedRedbox(browser, `
+        await expectCollapsedRedbox(
+          browser,
+          `
          {
            "description": "A Cache Function (\`use cache\`) was passed to startActiveSpan which means it will receive a Span argument with a possibly random ID on every invocation leading to cache misses. Provide a wrapping function around the Cache Function that does not forward the Span argument to avoid this issue.",
            "environmentLabel": "Prerender",
@@ -206,9 +235,12 @@ test.describe('cache-components OTEL spans', () => {
              "Page app/[slug]/server/page.tsx (36:7)",
            ],
          }
-        `)
+        `
+        )
       } else {
-        await expectCollapsedRedbox(browser, `
+        await expectCollapsedRedbox(
+          browser,
+          `
          {
            "description": "A Cache Function (\`use cache\`) was passed to startActiveSpan which means it will receive a Span argument with a possibly random ID on every invocation leading to cache misses. Provide a wrapping function around the Cache Function that does not forward the Span argument to avoid this issue.",
            "environmentLabel": "Prerender",
@@ -223,7 +255,8 @@ test.describe('cache-components OTEL spans', () => {
              "Page app/[slug]/server/page.tsx (36:7)",
            ],
          }
-        `)
+        `
+        )
       }
 
       // Ideally we would assert the cached/loading status of each test case in dev but there are bugs with warmup renders that make this racey
@@ -237,7 +270,9 @@ test.describe('cache-components OTEL spans', () => {
       console.log('t7', await t7.textContent())
       console.log('t8', await t8.textContent())
     })
-    test('keeps span diagnostics in the runtime stage when no slug is generated', async ({ browser }) => {
+    test('keeps span diagnostics in the runtime stage when no slug is generated', async ({
+      browser,
+    }) => {
       await openPage(browser, next, '/runtime/novel')
       await overlay(browser).openRedbox()
       expect(await overlay(browser).getRedboxDescription()).toContain(
@@ -251,7 +286,9 @@ test.describe('cache-components OTEL spans', () => {
       }
     })
   } else {
-    test('should allow creating Spans during prerendering during the build - inside a Cache Components', async ({ browser }) => {
+    test('should allow creating Spans during prerendering during the build - inside a Cache Components', async ({
+      browser,
+    }) => {
       await openPage(browser, next, '/prerendered/cache')
       {
         const t7 = await visibleElement(browser, '#t7 .span')
@@ -309,7 +346,9 @@ test.describe('cache-components OTEL spans', () => {
         expect(parseInt((await t8again.textContent())!)).toEqual(0)
       }
     })
-    test('should allow creating Spans during prerendering at runtime - inside a Cache Components', async ({ browser }) => {
+    test('should allow creating Spans during prerendering at runtime - inside a Cache Components', async ({
+      browser,
+    }) => {
       await openPage(browser, next, '/novel/cache')
       const onMiss = await gate(next, 'vercel && adapter && onMiss')
 
@@ -385,7 +424,9 @@ test.describe('cache-components OTEL spans', () => {
         }
       }
     })
-    test('should allow creating Spans during resuming a fallback - inside a Cache Component', async ({ browser }) => {
+    test('should allow creating Spans during resuming a fallback - inside a Cache Component', async ({
+      browser,
+    }) => {
       await openPage(browser, next, '/novel/fallback')
       {
         const t7 = await visibleElement(browser, '#t7 .span')
@@ -412,7 +453,9 @@ test.describe('cache-components OTEL spans', () => {
         expect(t8againValue).not.toEqual(0)
       }
     })
-    test('should allow creating Spans from a tracer acquired before provider registration', async ({ browser }) => {
+    test('should allow creating Spans from a tracer acquired before provider registration', async ({
+      browser,
+    }) => {
       const outputIndex = (await next.get<string>('cliOutput')).length
       await openPage(browser, next, '/novel/early-span')
       // Guard the reported regression directly: span ID generation must not be treated as dynamic Math.random() access during prerendering.

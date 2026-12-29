@@ -16,7 +16,9 @@ test.describe('hydration-error-count', () => {
     await openPage(browser, next, '/bad-nesting')
 
     if (process.env.__NEXT_CACHE_COMPONENTS) {
-      await expectCollapsedRedbox(browser, `
+      await expectCollapsedRedbox(
+        browser,
+        `
        [
          {
            "componentStack": "<Page params={Promise} searchParams={Promise}>
@@ -47,9 +49,12 @@ test.describe('hydration-error-count', () => {
            ],
          },
        ]
-      `)
+      `
+      )
     } else {
-      await expectCollapsedRedbox(browser, `
+      await expectCollapsedRedbox(
+        browser,
+        `
        [
          {
            "componentStack": "<Page params={Promise} searchParams={Promise}>
@@ -80,23 +85,30 @@ test.describe('hydration-error-count', () => {
            ],
          },
        ]
-      `)
+      `
+      )
     }
 
     await browser.locator('[data-nextjs-dialog-error-previous]').first().click()
 
     expect(await browser.locator('[data-nextjs-hydration-diff-badge]').count()).toBe(0)
 
-    await expect(browser.locator('[data-nextjs-hydration-diff-title]').first()).toHaveText('Rendered tree')
+    await expect(browser.locator('[data-nextjs-hydration-diff-title]').first()).toHaveText(
+      'Rendered tree'
+    )
 
-    expect(await browser.locator('[data-nextjs-container-errors-pseudo-html-collapse-button]').count()).toBe(1)
+    expect(
+      await browser.locator('[data-nextjs-container-errors-pseudo-html-collapse-button]').count()
+    ).toBe(1)
   })
 
   test('should have correct hydration error count for html diff', async ({ browser }) => {
     await openPage(browser, next, '/html-diff')
 
     if (process.env.__NEXT_CACHE_COMPONENTS) {
-      await expectCollapsedRedbox(browser, `
+      await expectCollapsedRedbox(
+        browser,
+        `
        {
          "componentStack": "<Page params={Promise} searchParams={Promise}>
          <p>
@@ -113,9 +125,12 @@ test.describe('hydration-error-count', () => {
            "Page app/html-diff/page.tsx (4:10)",
          ],
        }
-      `)
+      `
+      )
     } else {
-      await expectCollapsedRedbox(browser, `
+      await expectCollapsedRedbox(
+        browser,
+        `
        {
          "componentStack": "<Page params={Promise} searchParams={Promise}>
          <p>
@@ -132,12 +147,15 @@ test.describe('hydration-error-count', () => {
            "Page app/html-diff/page.tsx (4:10)",
          ],
        }
-      `)
+      `
+      )
     }
 
     expect(await browser.locator('[data-nextjs-hydration-diff-badge]').count()).toBe(1)
 
-    await expect(browser.locator('[data-nextjs-hydration-diff-title]').first()).toHaveText('client/server diff')
+    await expect(browser.locator('[data-nextjs-hydration-diff-title]').first()).toHaveText(
+      'client/server diff'
+    )
 
     const collapseButton = browser
       .locator('[data-nextjs-container-errors-pseudo-html-collapse-button]')
@@ -153,11 +171,15 @@ test.describe('hydration-error-count', () => {
     expect(await componentStack.textContent()).toContain('RenderFromTemplateContext')
   })
 
-  test('should display correct hydration info in each hydration error view', async ({ browser }) => {
+  test('should display correct hydration info in each hydration error view', async ({
+    browser,
+  }) => {
     await openPage(browser, next, '/two-issues')
 
     if (process.env.__NEXT_CACHE_COMPONENTS) {
-      await expectCollapsedRedbox(browser, `
+      await expectCollapsedRedbox(
+        browser,
+        `
        [
          {
            "componentStack": "<Page params={Promise} searchParams={Promise}>
@@ -193,9 +215,12 @@ test.describe('hydration-error-count', () => {
            ],
          },
        ]
-      `)
+      `
+      )
     } else {
-      await expectCollapsedRedbox(browser, `
+      await expectCollapsedRedbox(
+        browser,
+        `
        [
          {
            "componentStack": "<Page params={Promise} searchParams={Promise}>
@@ -231,14 +256,17 @@ test.describe('hydration-error-count', () => {
            ],
          },
        ]
-      `)
+      `
+      )
     }
   })
 
   test('should display runtime error separately from hydration errors', async ({ browser }) => {
     await openPage(browser, next, '/hydration-with-runtime-errors')
 
-    await expectRedbox(browser, `
+    await expectRedbox(
+      browser,
+      `
      [
        {
          "componentStack": "<Page params={Promise} searchParams={Promise}>
@@ -280,6 +308,7 @@ test.describe('hydration-error-count', () => {
          ],
        },
      ]
-    `)
+    `
+    )
   })
 })

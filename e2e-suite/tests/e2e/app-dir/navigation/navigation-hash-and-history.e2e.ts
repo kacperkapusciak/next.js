@@ -107,9 +107,7 @@ test.describe('app dir - navigation', () => {
       await openPage(browser, next, '/hash-changes')
       const curScroll = await browser.evaluate<number>('document.documentElement.scrollTop')
       await browser.locator('#scroll-to-name-item-400-no-scroll').click({ timeout: 5_000 })
-      expect(curScroll).toBe(
-        await browser.evaluate<number>('document.documentElement.scrollTop')
-      )
+      expect(curScroll).toBe(await browser.evaluate<number>('document.documentElement.scrollTop'))
     })
   })
 
@@ -236,9 +234,7 @@ test.describe('app dir - navigation', () => {
       // grab the current position
       const scrollPosition = await pageYOffset(browser)
 
-      await browser
-        .locator("[href='/scroll-restoration/other']")
-        .click({ timeout: 5_000 })
+      await browser.locator("[href='/scroll-restoration/other']").click({ timeout: 5_000 })
       await browser.locator('#back-button').click({ timeout: 8_000 })
 
       const newScrollPosition = await pageYOffset(browser)
@@ -274,9 +270,7 @@ test.describe('app dir - navigation', () => {
       await browser.locator('#push-and-refresh').click({ timeout: 5_000 })
 
       await expectHeading(browser, 'Target')
-      await expect
-        .poll(() => historyLength(browser), { timeout: 3_000 })
-        .toBe(initialLength + 1)
+      await expect.poll(() => historyLength(browser), { timeout: 3_000 }).toBe(initialLength + 1)
 
       await browser.back()
 

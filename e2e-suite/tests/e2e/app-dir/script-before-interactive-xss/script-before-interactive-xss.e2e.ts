@@ -6,8 +6,7 @@ import { openPage } from '../../../../support/open.ts'
 
 test.describe('next/script beforeInteractive inline payload escaping', () => {
   const next = createNextApp({
-    source:
-      'test/e2e/app-dir/script-before-interactive-xss/script-before-interactive-xss.test.ts',
+    source: 'test/e2e/app-dir/script-before-interactive-xss/script-before-interactive-xss.test.ts',
   })
   test.beforeAll(() => next.start())
   test.afterAll(() => next.stop())

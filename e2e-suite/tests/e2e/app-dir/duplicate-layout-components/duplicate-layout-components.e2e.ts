@@ -6,8 +6,7 @@ import { openPage } from '../../../../support/open.ts'
 
 test.describe('app dir - duplicate layout components', () => {
   const next = createNextApp({
-    source:
-      'test/e2e/app-dir/duplicate-layout-components/duplicate-layout-components.test.ts',
+    source: 'test/e2e/app-dir/duplicate-layout-components/duplicate-layout-components.test.ts',
   })
   test.beforeAll(() => next.start())
   test.afterAll(() => next.stop())

@@ -35,9 +35,7 @@ for (const { title, dependencies, nextConfig } of [
       await openPage(browser, next, '/')
       await browser.locator('#verify-yellow').waitFor({ timeout: 5_000 })
       await expect.poll(() => verifyYellowCss(browser, 'color')).toBe('rgb(255, 255, 0)')
-      await expect
-        .poll(() => verifyYellowCss(browser, 'background-color'))
-        .toBe('rgb(0, 0, 255)')
+      await expect.poll(() => verifyYellowCss(browser, 'background-color')).toBe('rgb(0, 0, 255)')
     })
   })
 }

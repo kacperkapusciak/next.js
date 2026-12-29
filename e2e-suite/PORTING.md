@@ -35,7 +35,7 @@ for the shape and `node_modules/e2e/docs/migrate/playwright.mdx` for the API map
   array of rows, not a template table, and passes fixtures last.
 - Conditional tests stay. Use `isNextDev` and `isTurbopack` from `support/next-app.ts` for
   conditions evaluated while collecting tests.
-- `toHaveText` collapses line breaks. When the source compares `\n`, poll
+- `toHaveText` and `textContent()` collapse line breaks. When the source compares `\n`, poll
   `innerText()` from `support/page.ts`.
 - `waitForNoRedbox()` becomes `overlay(browser).waitForNoRedbox()` (older ports use
   `expectNoRedbox()`) and `getComputedCss()` becomes
@@ -59,7 +59,8 @@ for the shape and `node_modules/e2e/docs/migrate/playwright.mdx` for the API map
 - For "the text changed", poll `textContent()` and compare. Do not use
   `not.toHaveText(old)`, which may pass while the element is missing.
 - `browser.evaluate` must return a JSON value to type-check: add `return null`
-  when the source returns nothing.
+  when the source returns nothing. A string must be one expression: `a = b; null`
+  is a syntax error, so pass a function instead.
 - Drop `browser.close()`: every test gets a fresh browser context.
 - Check types with `npm run typecheck`.
 - For deploy-only branches, use `process.env.NEXT_TEST_MODE === 'deploy'`.
@@ -77,6 +78,8 @@ every `.e2e.ts` call it with its own title, `source` and options. Never import o
 `.e2e.ts` from another. `process.env.X = '...'` becomes `hostEnv: { X: '...' }` on
 `createNextApp`, plus a parameter where the test body reads it. Repo helpers that call
 Jest's global `expect` themselves run inside `withJestState(() => ...)`.
+Never set `process.env` at the top level of a test file: `e2e run <file>` loads every
+test file first, so the value reaches the apps of all the others.
 Functions passed to `next.call` and `next.patchFile` need no `AsyncResource.bind`.
 
 ## Helpers for the harder files
@@ -110,7 +113,7 @@ Examples, all passing: `tests/development/app-dir/edge-errors-hmr`,
   the config (`cacheComponents`, `ppr`, ...), call `await forceGateLazy(next, 'X')` or
   `await expectGateLazy(next, 'X')` first in the body. `await gate(next, 'X')` branches.
 - Other repo helpers: `loadRepoHelper('test/lib/...')`, passing `overlayBrowser(browser)`
-  where they take the old browser. Importing `test/lib` files directly breaks.
+  where they take the old browser. Importing `.ts` files under `test/` directly breaks.
 - `toContainEqual(x)` is `toContain(expect.objectContaining(x))`; use `toEqual` on the
   found item when extra keys would matter.
 - Act and assert through `browser`. Use `livePage()` only for what e2e has no API for.

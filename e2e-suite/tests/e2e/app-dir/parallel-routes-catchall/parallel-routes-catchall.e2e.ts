@@ -25,9 +25,7 @@ test.describe('parallel-routes-catchall', () => {
     await expect(browser.locator('#slot')).toHaveText(/foo slot/, { timeout })
   })
 
-  test('should match correctly when defining an explicit page but no slot', async ({
-    browser,
-  }) => {
+  test('should match correctly when defining an explicit page but no slot', async ({ browser }) => {
     await openPage(browser, next, '/')
     await expect(browser.locator('#slot')).toHaveText(/@slot default/, { timeout })
 
@@ -42,9 +40,7 @@ test.describe('parallel-routes-catchall', () => {
     })
   })
 
-  test('should match correctly when defining an explicit slot but no page', async ({
-    browser,
-  }) => {
+  test('should match correctly when defining an explicit slot but no page', async ({ browser }) => {
     await openPage(browser, next, '/')
     await expect(browser.locator('#slot')).toHaveText(/@slot default/, { timeout })
 

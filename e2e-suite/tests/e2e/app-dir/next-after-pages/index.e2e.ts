@@ -30,15 +30,12 @@ test.describe(
 
     test('runs in middleware', async () => {
       const requestId = `${Date.now()}`
-      const res = await fetch(
-        `${next.url}/middleware/redirect-source?requestId=${requestId}`,
-        {
-          redirect: 'follow',
-          headers: {
-            cookie: 'testCookie=testValue',
-          },
-        }
-      )
+      const res = await fetch(`${next.url}/middleware/redirect-source?requestId=${requestId}`, {
+        redirect: 'follow',
+        headers: {
+          cookie: 'testCookie=testValue',
+        },
+      })
 
       expect(res.status).toBe(200)
       await expect.poll(getLogs, { timeout: 3_000 }).toContain({

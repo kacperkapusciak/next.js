@@ -15,8 +15,7 @@ test.describe('Link with legacyBehavior - handles buggy userspace ref merging', 
   test.afterAll(() => next.stop())
 
   test('does not crash when Link unmounts', async ({ browser }) => {
-    const hasTestLink = () =>
-      browser.evaluate(() => !!document.querySelector('#test-link'))
+    const hasTestLink = () => browser.evaluate(() => !!document.querySelector('#test-link'))
 
     await openPage(browser, next, '/')
     await expect(browser.locator('h1').first()).toHaveText('Home')

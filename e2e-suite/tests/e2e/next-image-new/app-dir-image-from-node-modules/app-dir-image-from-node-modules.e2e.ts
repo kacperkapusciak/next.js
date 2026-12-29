@@ -7,7 +7,8 @@ import { openPage } from '../../../../support/open.ts'
 
 test.describe('app-dir Image Component from node_modules', () => {
   const next = createNextApp({
-    source: 'test/e2e/next-image-new/app-dir-image-from-node-modules/app-dir-image-from-node-modules.test.ts',
+    source:
+      'test/e2e/next-image-new/app-dir-image-from-node-modules/app-dir-image-from-node-modules.test.ts',
   })
   test.beforeAll(() => next.start())
   test.afterAll(() => next.stop())

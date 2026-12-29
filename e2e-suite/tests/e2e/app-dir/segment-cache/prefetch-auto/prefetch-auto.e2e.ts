@@ -5,7 +5,9 @@ import { createNextApp, isNextDev } from '../../../../../support/next-app.ts'
 import { openPage } from '../../../../../support/open.ts'
 
 test.describe('<Link prefetch="auto">', { skip: isNextDev && 'disabled in development' }, () => {
-  const next = createNextApp({ source: 'test/e2e/app-dir/segment-cache/prefetch-auto/prefetch-auto.test.ts' })
+  const next = createNextApp({
+    source: 'test/e2e/app-dir/segment-cache/prefetch-auto/prefetch-auto.test.ts',
+  })
   test.beforeAll(() => next.start())
   test.afterAll(() => next.stop())
 

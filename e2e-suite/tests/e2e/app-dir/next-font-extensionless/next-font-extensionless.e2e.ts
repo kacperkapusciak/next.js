@@ -92,9 +92,7 @@ test.describe('next/font/google with an extensionless URL', { skip: forceGate('!
       const stylesheets = await Promise.all(
         $('link[rel="stylesheet"]')
           .toArray()
-          .map(async (link) =>
-            (await fetch(new URL($(link).attr('href')!, next.url))).text()
-          )
+          .map(async (link) => (await fetch(new URL($(link).attr('href')!, next.url))).text())
       )
       css = stylesheets.join('\n')
     }

@@ -6,7 +6,9 @@ import { createNextApp, isNextDev } from '../../../../../support/next-app.ts'
 import { openPage } from '../../../../../support/open.ts'
 
 test.describe('client params', { skip: isNextDev && 'prefetching is disabled' }, () => {
-  const next = createNextApp({ source: 'test/e2e/app-dir/segment-cache/client-params/client-params.test.ts' })
+  const next = createNextApp({
+    source: 'test/e2e/app-dir/segment-cache/client-params/client-params.test.ts',
+  })
   test.beforeAll(() => next.start())
   test.afterAll(() => next.stop())
 

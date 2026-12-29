@@ -68,9 +68,7 @@ test.describe('href resolving trailing-slash', () => {
       await expect
         .poll(
           async () => {
-            const hrefs = await browser.evaluate<string[]>(
-              'Object.keys(window.next.router.sdc)'
-            )
+            const hrefs = await browser.evaluate<string[]>('Object.keys(window.next.router.sdc)')
             return [...hrefs]
               .sort()
               .map((href) => new URL(href).pathname.replace(/^\/_next\/data\/[^/]+/, ''))

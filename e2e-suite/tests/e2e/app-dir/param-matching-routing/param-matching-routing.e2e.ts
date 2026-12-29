@@ -292,7 +292,7 @@ test.describe('param-matching-routing', { skip: forceGate('!deploy || adapter') 
         // The page can still have dynamic work after prefetch. Verify its final UI,
         // rather than requiring a particular number of navigation requests.
         await browser.locator(`a[href="${pathname}"]`).click()
-        const paramsText = browser.locator('#params')
+        const paramsText = browser.locator('#params').first()
         await paramsText.waitFor({ timeout: 5_000 })
         await expect(paramsText).toHaveText(params)
         await browser.reload()

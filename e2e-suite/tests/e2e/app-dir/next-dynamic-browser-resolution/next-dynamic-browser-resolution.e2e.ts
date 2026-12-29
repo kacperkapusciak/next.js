@@ -79,9 +79,9 @@ test.describe('next-dynamic-browser-resolution', () => {
       test('should preload the browser targets when server rendering', async () => {
         const scripts = await getReferencedScripts(ssr)
         for (const target of Object.values(BROWSER_TARGETS)) {
-          expect(
-            scripts.filter(({ content }) => content.includes(target)).length
-          ).toBeGreaterThan(0)
+          expect(scripts.filter(({ content }) => content.includes(target)).length).toBeGreaterThan(
+            0
+          )
         }
       })
 

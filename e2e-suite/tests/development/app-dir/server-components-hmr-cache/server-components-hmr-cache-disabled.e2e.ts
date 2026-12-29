@@ -1,5 +1,4 @@
 // Ported from test/development/app-dir/server-components-hmr-cache/server-components-hmr-cache-disabled.test.ts
-import { AsyncResource } from 'node:async_hooks'
 import { test } from '@e2e-dev/web'
 import { expect } from 'e2e'
 import { createNextApp } from '../../../../support/next-app.ts'
@@ -68,12 +67,12 @@ test.describe('server-components-hmr-cache', () => {
           await next.patchFile(
             'components/shared-page.tsx',
             (content) => content!.replace('foo', 'bar'),
-            AsyncResource.bind(async () => {
+            async () => {
               await expectText(browser, '#content', 'bar', 5000)
 
               const valueAfterPatch = await elementText(browser, '#value')
               expect(valueBeforePatch).not.toEqual(valueAfterPatch)
-            })
+            }
           )
         })
 
@@ -92,12 +91,12 @@ test.describe('server-components-hmr-cache', () => {
             await next.patchFile(
               'components/shared-page.tsx',
               (content) => content!.replace('foo', 'bar'),
-              AsyncResource.bind(async () => {
+              async () => {
                 await expectText(browser, '#content', 'bar', 5000)
 
                 const valueAfterPatch = await retryRead(getLoggedAfterValue)
                 expect(valueBeforePatch).not.toEqual(valueAfterPatch)
-              })
+              }
             )
           })
         })

@@ -27,8 +27,6 @@ test.describe('getServerSideProps redirects', () => {
     await browser.evaluate('window.__SAME_PAGE = true')
     await browser.locator('#link-unknown-url').click()
 
-    await expect
-      .poll(() => browser.evaluate('window.__SAME_PAGE'), { timeout: 3000 })
-      .toBeFalsy()
+    await expect.poll(() => browser.evaluate('window.__SAME_PAGE'), { timeout: 3000 }).toBeFalsy()
   })
 })

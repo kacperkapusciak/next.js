@@ -6,7 +6,8 @@ import { openPage } from '../../../../support/open.ts'
 
 test.describe('Strict Mode enabled by default', () => {
   const next = createNextApp({
-    source: 'test/development/app-dir/strict-mode-enabled-by-default/strict-mode-enabled-by-default.test.ts',
+    source:
+      'test/development/app-dir/strict-mode-enabled-by-default/strict-mode-enabled-by-default.test.ts',
   })
   test.beforeAll(() => next.start())
   test.afterAll(() => next.stop())

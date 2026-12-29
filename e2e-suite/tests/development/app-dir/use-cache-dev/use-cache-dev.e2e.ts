@@ -1,5 +1,4 @@
 // Ported from test/development/app-dir/use-cache-dev/use-cache-dev.test.ts
-import { AsyncResource } from 'node:async_hooks'
 // Sandbox: fresh
 import { test } from '@e2e-dev/web'
 import cheerio from 'cheerio'
@@ -84,7 +83,7 @@ test.describe('use-cache-dev', () => {
     await next.patchFile(
       'app/page.tsx',
       (content) => content!.replace('foo', 'bar'),
-      AsyncResource.bind(() =>
+      () =>
         expect(async () => {
           const [fetchedRandom, text, mathRandom] = await Promise.all([
             elementText(browser, '#fetchedRandom'),
@@ -106,7 +105,6 @@ test.describe('use-cache-dev', () => {
             expect(mathRandom).toBe(newMathRandom)
           }
         }).toPass({ timeout: 3_000 })
-      )
     )
   })
 

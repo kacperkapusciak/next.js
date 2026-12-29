@@ -73,9 +73,7 @@ function getBuildError(cliOutput: string): string {
   let capturing = false
 
   for (const rawLine of stripAnsi(cliOutput).split('\n')) {
-    const line = rawLine
-      .replace(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z {2}/, '')
-      .trim()
+    const line = rawLine.replace(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z {2}/, '').trim()
 
     // Package-manager and Vercel command failures are not compiler output.
     if (

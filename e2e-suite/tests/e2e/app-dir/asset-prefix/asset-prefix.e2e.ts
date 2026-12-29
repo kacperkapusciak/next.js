@@ -1,5 +1,4 @@
 // Ported from test/e2e/app-dir/asset-prefix/asset-prefix.test.ts
-import { AsyncResource } from 'node:async_hooks'
 import { test } from '@e2e-dev/web'
 import cheerio from 'cheerio'
 import { expect } from 'e2e'
@@ -56,12 +55,11 @@ test.describe('app-dir assetPrefix handling', () => {
       await next.patchFile(
         'app/a/page.js',
         (content) => content!.replace('A page', 'A page (updated)'),
-        // `patchFile` calls this from an IPC event, outside the test's async context.
-        AsyncResource.bind(async () => {
+        async () => {
           await expect(browser.locator('#a-page')).toHaveText('A page (updated)', {
             timeout: 3_000,
           })
-        })
+        }
       )
     })
   }

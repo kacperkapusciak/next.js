@@ -6,7 +6,8 @@ import { openPage } from '../../../../support/open.ts'
 
 test.describe('css-client-side-nav-parallel-routes', () => {
   const next = createNextApp({
-    source: 'test/e2e/app-dir/css-client-side-nav-parallel-routes/css-client-side-nav-parallel-routes.test.ts',
+    source:
+      'test/e2e/app-dir/css-client-side-nav-parallel-routes/css-client-side-nav-parallel-routes.test.ts',
   })
   test.beforeAll(() => next.start())
   test.afterAll(() => next.stop())

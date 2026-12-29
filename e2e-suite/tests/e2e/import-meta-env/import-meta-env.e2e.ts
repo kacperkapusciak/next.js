@@ -24,18 +24,14 @@ test.describe(
       await openPage(browser, next, '/docs')
       const expectedMode = isNextDev ? 'development' : 'production'
 
-      expect(
-        JSON.parse((await browser.locator('#server-env dd').first().textContent())!)
-      ).toEqual({
+      expect(JSON.parse((await browser.locator('#server-env dd').first().textContent())!)).toEqual({
         DEV: isNextDev,
         PROD: !isNextDev,
         MODE: expectedMode,
         BASE_URL: '/docs/',
         SSR: true,
       })
-      expect(
-        JSON.parse((await browser.locator('#client-env dd').first().textContent())!)
-      ).toEqual({
+      expect(JSON.parse((await browser.locator('#client-env dd').first().textContent())!)).toEqual({
         DEV: isNextDev,
         PROD: !isNextDev,
         MODE: expectedMode,

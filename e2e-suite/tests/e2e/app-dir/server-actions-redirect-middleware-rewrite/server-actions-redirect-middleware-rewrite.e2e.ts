@@ -24,9 +24,7 @@ test.describe('app-dir - server-actions-redirect-middleware-rewrite.test', () =>
     expect(await browser.url()).toBe(`${next.url}/redirect`)
   })
 
-  test('should redirect correctly in edge runtime with middleware rewrite', async ({
-    browser,
-  }) => {
+  test('should redirect correctly in edge runtime with middleware rewrite', async ({ browser }) => {
     await openPage(browser, next, '/server-action/edge')
     await browser.locator('button').first().click()
 

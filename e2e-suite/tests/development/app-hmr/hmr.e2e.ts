@@ -1,5 +1,4 @@
 // Ported from test/development/app-hmr/hmr.test.ts
-import { AsyncResource } from 'node:async_hooks'
 import { setTimeout } from 'node:timers/promises'
 import { test, type Browser } from '@e2e-dev/web'
 import { expect } from 'e2e'
@@ -140,7 +139,7 @@ test.describe(`app-dir-hmr`, () => {
         await next.patchFile(
           componentPath,
           (content) => content!.replace('Initial', 'Edited'),
-          AsyncResource.bind(async () => {
+          async () => {
             await expectText(browser, '#message', 'Edited')
 
             const builtMessagesBeforeNavigation = countBuiltMessages()
@@ -163,7 +162,7 @@ test.describe(`app-dir-hmr`, () => {
                 await countLogs('[Fast Refresh] rebuilding')
               )
             }).toPass({ timeout: 3_000 })
-          })
+          }
         )
 
         expect(await browser.evaluate('window.__TEST_NO_RELOAD')).toBe(true)
@@ -230,21 +229,17 @@ test.describe(`app-dir-hmr`, () => {
       expect(await elementText(browser, 'p')).toBe('mac')
 
       const outputIndex = (await next.get<string>('cliOutput')).length
-      await next.patchFile(
-        envFile,
-        'MY_DEVICE="ipad"',
-        AsyncResource.bind(async () => {
-          await expect(async () => {
-            expect((await next.get<string>('cliOutput')).slice(outputIndex)).toContain('Reload env')
-          }).toPass({ timeout: 10_000 })
+      await next.patchFile(envFile, 'MY_DEVICE="ipad"', async () => {
+        await expect(async () => {
+          expect((await next.get<string>('cliOutput')).slice(outputIndex)).toContain('Reload env')
+        }).toPass({ timeout: 10_000 })
 
-          // use an extra-long timeout since the environment reload can be a
-          // little slow (especially on overloaded CI servers)
-          await expectText(browser, 'p', 'ipad', 5000)
+        // use an extra-long timeout since the environment reload can be a
+        // little slow (especially on overloaded CI servers)
+        await expectText(browser, 'p', 'ipad', 5000)
 
-          expect(await browser.evaluate('window.__TEST_NO_RELOAD === true')).toBe(true)
-        })
-      )
+        expect(await browser.evaluate('window.__TEST_NO_RELOAD === true')).toBe(true)
+      })
 
       // ensure it's restored back to "mac" before the next test
       await expectText(browser, 'p', 'mac')

@@ -60,9 +60,7 @@ test.describe('back/forward cache', () => {
     await expect(browser.locator('#counter-display-2')).toHaveText('Count: 9')
   })
 
-  test('React state is preserved when navigating back/forward with links', async ({
-    browser,
-  }) => {
+  test('React state is preserved when navigating back/forward with links', async ({ browser }) => {
     await openPage(browser, next, '/page/1')
 
     // Accumulate some state on page 1.

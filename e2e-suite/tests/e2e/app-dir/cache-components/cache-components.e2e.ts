@@ -83,7 +83,9 @@ test.describe('cache-components', () => {
     }
   })
 
-  test('should render not-found with Suspense in layout without connection errors', async ({ browser }) => {
+  test('should render not-found with Suspense in layout without connection errors', async ({
+    browser,
+  }) => {
     await openPage(browser, next, '/cases/not-found-suspense')
 
     // The custom not-found component should render
@@ -92,9 +94,7 @@ test.describe('cache-components', () => {
     )
 
     // The async Suspense content in the layout should also render
-    await expect(browser.locator('#async-data:visible').first()).toHaveText(
-      'Async Data Loaded'
-    )
+    await expect(browser.locator('#async-data:visible').first()).toHaveText('Async Data Loaded')
   })
 
   test('should prerender pages that render in a microtask', async () => {
@@ -396,6 +396,9 @@ test.describe('cache-components', () => {
       try {
         process.chdir(next.testDir)
 
+        // Sets the global `AsyncLocalStorage` that a page module expects when it loads.
+        createRequire(pageModulePath)('next/dist/server/node-environment-baseline')
+
         const { handler } = require(pageModulePath) as {
           handler: (
             req: http.IncomingMessage,
@@ -468,18 +471,13 @@ test.describe('cache-components', () => {
           requestUrl.searchParams.set('_rsc', cacheBustingParam)
         }
 
-        const res = await fetchViaHTTP(
-          port,
-          requestUrl.pathname + requestUrl.search,
-          undefined,
-          {
-            headers: {
-              rsc: '1',
-              'next-router-state-tree': stateTree,
-            },
-            redirect: 'manual',
-          }
-        )
+        const res = await fetchViaHTTP(port, requestUrl.pathname + requestUrl.search, undefined, {
+          headers: {
+            rsc: '1',
+            'next-router-state-tree': stateTree,
+          },
+          redirect: 'manual',
+        })
         const flight = await res.text()
 
         expect(res.status).toBe(200)
@@ -509,7 +507,9 @@ test.describe('cache-components', () => {
     })
   }
 
-  test('should not resume when client components are dynamic but the RSC render was static', async ({ browser }) => {
+  test('should not resume when client components are dynamic but the RSC render was static', async ({
+    browser,
+  }) => {
     let html = await (await fetch(next.url + '/cases/static-rsc-dynamic-client')).text()
     const $ = cheerio.load(html)
 
@@ -538,9 +538,7 @@ test.describe('cache-components', () => {
       // Assert that we rendered a time within the last couple seconds.
       const time = browser.locator('#time')
       await time.waitFor({ timeout: 10_000 })
-      const inPageDate = new Date(
-        (await time.textContent())!
-      )
+      const inPageDate = new Date((await time.textContent())!)
       expect(inPageDate.getTime() - now.getTime()).toBeLessThan(2000)
     } else {
       await expect(browser.locator('#layout:visible').first()).toHaveText('at buildtime')
@@ -548,9 +546,7 @@ test.describe('cache-components', () => {
       // Assert that we rendered a time within the last 2 seconds.
       const time = browser.locator('#time')
       await time.waitFor({ timeout: 10_000 })
-      const inPageDate = new Date(
-        (await time.textContent())!
-      )
+      const inPageDate = new Date((await time.textContent())!)
       expect(inPageDate.getTime() - now.getTime()).toBeLessThan(2000)
     }
   })

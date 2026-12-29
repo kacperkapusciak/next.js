@@ -1,6 +1,5 @@
 // Ported from test/e2e/app-dir/no-double-tailwind-execution/no-double-tailwind-execution.test.ts
 // Sandbox: fresh
-import { AsyncResource } from 'node:async_hooks'
 import { test } from '@e2e-dev/web'
 import { expect } from 'e2e'
 import { forceGate } from '../../../../support/gate.ts'
@@ -45,13 +44,12 @@ test.describe('no-double-tailwind-execution', { skip: forceGate('!deploy') }, ()
       await next.patchFile(
         'app/page.tsx',
         (content) => content!.replace('hello world', 'hello hmr'),
-        // The callback arrives over IPC, outside this test's async context.
-        AsyncResource.bind(async () => {
+        async () => {
           await expect(async () => {
             expect(await text.textContent()).toBe('hello hmr')
             expect(await getTailwindProcessingCount()).toBe(2) // dev: initial + hmr
           }).toPass({ timeout: 3_000 })
-        })
+        }
       )
       // Wait for the patchFile revert and Tailwind stdout flush to settle
       await expect(async () => {

@@ -124,10 +124,7 @@ test.describe('pages router - prefetch with `as` pointing at an app route', () =
       await browser.locator('#hash-link').click()
       await expect
         .poll(
-          () =>
-            browser.evaluate(
-              '({ hash: location.hash, asPath: window.next.router.asPath })'
-            ),
+          () => browser.evaluate('({ hash: location.hash, asPath: window.next.router.asPath })'),
           { timeout: 3_000 }
         )
         .toEqual({ hash: '#section', asPath: '/pretty#section' })

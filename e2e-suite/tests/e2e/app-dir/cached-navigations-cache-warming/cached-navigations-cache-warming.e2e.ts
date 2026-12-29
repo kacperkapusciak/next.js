@@ -29,18 +29,22 @@ test.describe('cached-navigations-cache-warming', { skip: forceGate('prod') }, (
   test.afterAll(() => next.stop())
 
   // This assertion needs next start and its local server logs.
-  test('does not report cache misses for children deferred by a large render', { skip: forceGate('start') }, async () => {
-    const cacheKey = `server-render-${randomUUID()}`
-    const outputIndex = (await next.get<string>('cliOutput')).length
+  test(
+    'does not report cache misses for children deferred by a large render',
+    { skip: forceGate('start') },
+    async () => {
+      const cacheKey = `server-render-${randomUUID()}`
+      const outputIndex = (await next.get<string>('cliOutput')).length
 
-    const $ = cheerio.load(await (await fetch(`${next.url}/?cacheKey=${cacheKey}`)).text())
-    expect($('#content').text()).toBe(`${cacheKey}:content`)
-    expect($('#dynamic-content').text()).toBe(`${cacheKey}:dynamic`)
+      const $ = cheerio.load(await (await fetch(`${next.url}/?cacheKey=${cacheKey}`)).text())
+      expect($('#content').text()).toBe(`${cacheKey}:content`)
+      expect($('#dynamic-content').text()).toBe(`${cacheKey}:dynamic`)
 
-    expect((await next.get<string>('cliOutput')).slice(outputIndex)).not.toContain(
-      UNEXPECTED_CACHE_MISS_MESSAGE
-    )
-  })
+      expect((await next.get<string>('cliOutput')).slice(outputIndex)).not.toContain(
+        UNEXPECTED_CACHE_MISS_MESSAGE
+      )
+    }
+  )
 
   test('caches outlined elements but not content behind dynamic I/O', async ({ browser }) => {
     const cacheKey = `client-navigation-${randomUUID()}`

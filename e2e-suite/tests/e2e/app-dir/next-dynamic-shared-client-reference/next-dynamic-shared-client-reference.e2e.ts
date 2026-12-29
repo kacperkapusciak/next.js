@@ -53,10 +53,7 @@ test.describe('next/dynamic in a client component shared by layout and page', ()
     { skip: forceGate('start && turbopack') },
     async () => {
       const manifest: Record<string, { files: string[] }> = JSON.parse(
-        await next.call<string>(
-          'readFile',
-          '.next/server/app/page/react-loadable-manifest.json'
-        )
+        await next.call<string>('readFile', '.next/server/app/page/react-loadable-manifest.json')
       )
       const entries = Object.values(manifest)
       // One entry for each next/dynamic import in the shared client component.

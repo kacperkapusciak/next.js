@@ -56,14 +56,9 @@ function getMetadataMetas(browser: Browser) {
         }
 
         const attr = meta.name || meta.getAttribute('property') || ''
-        return [
-          'og:',
-          'twitter:',
-          'viewport',
-          'description',
-          'keywords',
-          'robots',
-        ].some((prefix) => attr.startsWith(prefix) || attr === prefix.slice(0, -1))
+        return ['og:', 'twitter:', 'viewport', 'description', 'keywords', 'robots'].some(
+          (prefix) => attr.startsWith(prefix) || attr === prefix.slice(0, -1)
+        )
       })
       .map((el): { name?: string; property?: string } => ({
         ...(el.name && { name: el.name }),

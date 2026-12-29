@@ -6,8 +6,7 @@ import { openPage } from '../../../../support/open.ts'
 
 test.describe('client-reference-side-effects', () => {
   const next = createNextApp({
-    source:
-      'test/e2e/app-dir/client-reference-side-effects/client-reference-side-effects.test.ts',
+    source: 'test/e2e/app-dir/client-reference-side-effects/client-reference-side-effects.test.ts',
   })
   test.beforeAll(() => next.start())
   test.afterAll(() => next.stop())

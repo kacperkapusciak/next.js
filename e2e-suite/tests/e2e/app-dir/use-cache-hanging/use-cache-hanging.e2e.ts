@@ -5,11 +5,11 @@ import { expect } from 'e2e'
 import stripAnsi from 'strip-ansi'
 import { createNextApp, isNextDev, isTurbopack } from '../../../../support/next-app.ts'
 import { openPage } from '../../../../support/open.ts'
-import { expectCollapsedRedbox } from '../../../../support/overlay.ts'
-import {
-  expectedTimeoutErrorMessage,
-  timeoutErrorMessage,
-} from '../../../../../test/e2e/app-dir/use-cache-hanging-timeout-message.ts'
+import { expectCollapsedRedbox, loadRepoHelper } from '../../../../support/overlay.ts'
+
+const { expectedTimeoutErrorMessage, timeoutErrorMessage } = await loadRepoHelper<
+  typeof import('../../../../../test/e2e/app-dir/use-cache-hanging-timeout-message.ts')
+>('test/e2e/app-dir/use-cache-hanging-timeout-message.ts')
 
 const isNextDeploy = process.env.NEXT_TEST_MODE === 'deploy'
 

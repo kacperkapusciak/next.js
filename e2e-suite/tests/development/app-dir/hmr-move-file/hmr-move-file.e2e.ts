@@ -7,7 +7,9 @@ import { openPage } from '../../../../support/open.ts'
 import { overlay } from '../../../../support/overlay.ts'
 
 test.describe('HMR Move File', () => {
-  const next = createNextApp({ source: 'test/development/app-dir/hmr-move-file/hmr-move-file.test.ts' })
+  const next = createNextApp({
+    source: 'test/development/app-dir/hmr-move-file/hmr-move-file.test.ts',
+  })
   test.beforeAll(() => next.start())
   test.afterAll(() => next.stop())
 

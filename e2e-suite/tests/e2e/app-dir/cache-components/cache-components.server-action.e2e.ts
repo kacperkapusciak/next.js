@@ -56,58 +56,62 @@ test.describe('cache-components', () => {
 
   // The fixture keeps the post in module memory, which a deployment
   // doesn't share across requests.
-  test('uses fresh server data for an uncontrolled input without an action redirect', { skip: forceGate('!deploy') }, async ({
-    browser,
-  }) => {
-    await openPage(browser, next, '/server-action-uncontrolled-form')
-    const title = browser.locator('[data-testid="post-title"]:visible').first()
-    await title.waitFor({ timeout: 5_000 })
-    const initialTitle = await title.textContent()
+  test(
+    'uses fresh server data for an uncontrolled input without an action redirect',
+    { skip: forceGate('!deploy') },
+    async ({ browser }) => {
+      await openPage(browser, next, '/server-action-uncontrolled-form')
+      const title = browser.locator('[data-testid="post-title"]:visible').first()
+      await title.waitFor({ timeout: 5_000 })
+      const initialTitle = await title.textContent()
 
-    const input = browser.locator('[data-testid="inline-title-input"]')
-    await input.waitFor({ timeout: 5_000 })
-    expect(await input.inputValue()).toBe(initialTitle!)
-    await input.fill('Post 1 inline')
-    await browser.locator('[data-testid="save-inline-post"]').click()
+      const input = browser.locator('[data-testid="inline-title-input"]')
+      await input.waitFor({ timeout: 5_000 })
+      expect(await input.inputValue()).toBe(initialTitle!)
+      await input.fill('Post 1 inline')
+      await browser.locator('[data-testid="save-inline-post"]').click()
 
-    await expect(async () => {
-      expect(new URL(await browser.url()).pathname).toBe('/server-action-uncontrolled-form')
-      expect(await title.textContent()).toBe('Post 1 inline')
-      expect(await input.getAttribute('value')).toBe('Post 1 inline')
-      expect(await input.inputValue()).toBe('Post 1 inline')
-    }).toPass({ timeout: 3_000 })
-  })
+      await expect(async () => {
+        expect(new URL(await browser.url()).pathname).toBe('/server-action-uncontrolled-form')
+        expect(await title.textContent()).toBe('Post 1 inline')
+        expect(await input.getAttribute('value')).toBe('Post 1 inline')
+        expect(await input.inputValue()).toBe('Post 1 inline')
+      }).toPass({ timeout: 3_000 })
+    }
+  )
 
   // The fixture keeps the post in module memory, which a deployment
   // doesn't share across requests.
-  test('uses fresh server data for an uncontrolled input after an action redirect', { skip: forceGate('!deploy') }, async ({
-    browser,
-  }) => {
-    await openPage(browser, next, '/server-action-uncontrolled-form')
+  test(
+    'uses fresh server data for an uncontrolled input after an action redirect',
+    { skip: forceGate('!deploy') },
+    async ({ browser }) => {
+      await openPage(browser, next, '/server-action-uncontrolled-form')
 
-    const editLink = browser.locator('a[href="/server-action-uncontrolled-form/edit"]')
-    await editLink.click()
+      const editLink = browser.locator('a[href="/server-action-uncontrolled-form/edit"]')
+      await editLink.click()
 
-    // Cached pages stay in the document, hidden.
-    const title = browser.locator('[data-testid="post-title"]:visible').first()
-    const input = browser.locator('[data-testid="title-input"]:visible').first()
-    await input.waitFor({ timeout: 5_000 })
-    expect(await input.inputValue()).not.toBe('Post 1 v2')
-    await input.fill('Post 1 v2')
-    await browser.locator('[data-testid="save-post"]').click()
+      // Cached pages stay in the document, hidden.
+      const title = browser.locator('[data-testid="post-title"]:visible').first()
+      const input = browser.locator('[data-testid="title-input"]:visible').first()
+      await input.waitFor({ timeout: 5_000 })
+      expect(await input.inputValue()).not.toBe('Post 1 v2')
+      await input.fill('Post 1 v2')
+      await browser.locator('[data-testid="save-post"]').click()
 
-    await title.waitFor({ timeout: 5_000 })
-    await expect(async () => {
-      expect(new URL(await browser.url()).pathname).toBe('/server-action-uncontrolled-form')
-      expect(await title.textContent()).toBe('Post 1 v2')
-    }).toPass({ timeout: 3_000 })
+      await title.waitFor({ timeout: 5_000 })
+      await expect(async () => {
+        expect(new URL(await browser.url()).pathname).toBe('/server-action-uncontrolled-form')
+        expect(await title.textContent()).toBe('Post 1 v2')
+      }).toPass({ timeout: 3_000 })
 
-    await editLink.click()
+      await editLink.click()
 
-    await input.waitFor({ timeout: 5_000 })
-    await expect(async () => {
-      expect(new URL(await browser.url()).pathname).toBe('/server-action-uncontrolled-form/edit')
-      expect(await input.inputValue()).toBe('Post 1 v2')
-    }).toPass({ timeout: 3_000 })
-  })
+      await input.waitFor({ timeout: 5_000 })
+      await expect(async () => {
+        expect(new URL(await browser.url()).pathname).toBe('/server-action-uncontrolled-form/edit')
+        expect(await input.inputValue()).toBe('Post 1 v2')
+      }).toPass({ timeout: 3_000 })
+    }
+  )
 })

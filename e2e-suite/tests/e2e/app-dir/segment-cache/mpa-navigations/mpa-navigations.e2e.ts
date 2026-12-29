@@ -18,12 +18,16 @@ test.describe('segment cache (MPA navigations)', () => {
 
   type ElementWithExpando = Element & { __expando?: boolean }
 
-  test('triggers MPA navigation when navigating to a different root layout', async ({ browser }) => {
+  test('triggers MPA navigation when navigating to a different root layout', async ({
+    browser,
+  }) => {
     await openPage(browser, next, '/')
 
     // Set an expando on the html element so we can detect if the page
     // gets unloaded.
-    await browser.evaluate(() => ((document.documentElement as ElementWithExpando).__expando = true))
+    await browser.evaluate(
+      () => ((document.documentElement as ElementWithExpando).__expando = true)
+    )
 
     // Navigate to a page with a different root layout.
     await browser.locator('a[href="/foo"]').click()
@@ -32,7 +36,9 @@ test.describe('segment cache (MPA navigations)', () => {
     await expect
       .poll(
         () =>
-          browser.evaluate(() => (document.documentElement as ElementWithExpando).__expando ?? null),
+          browser.evaluate(
+            () => (document.documentElement as ElementWithExpando).__expando ?? null
+          ),
         { timeout: 3_000 }
       )
       .toBe(null)
@@ -51,7 +57,9 @@ test.describe('segment cache (MPA navigations)', () => {
 
       // Set an expando on the html element so we can detect if the page
       // gets unloaded.
-      await browser.evaluate(() => ((document.documentElement as ElementWithExpando).__expando = true))
+      await browser.evaluate(
+        () => ((document.documentElement as ElementWithExpando).__expando = true)
+      )
 
       // Navigate to a page with a different root layout.
       await browser.locator('a[href="/bar/inner"]').click()
@@ -60,7 +68,9 @@ test.describe('segment cache (MPA navigations)', () => {
       await expect
         .poll(
           () =>
-            browser.evaluate(() => (document.documentElement as ElementWithExpando).__expando ?? null),
+            browser.evaluate(
+              () => (document.documentElement as ElementWithExpando).__expando ?? null
+            ),
           { timeout: 3_000 }
         )
         .toBe(null)

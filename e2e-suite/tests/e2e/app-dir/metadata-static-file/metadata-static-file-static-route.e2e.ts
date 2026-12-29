@@ -42,7 +42,9 @@ test.describe('metadata-files-static-output-static-route', { skip }, () => {
   test('should have correct link tags for static page', async ({ browser }) => {
     await openPage(browser, next, '/static')
 
-    await expectInlineSnapshot(await getCommonMetadataHeadTags(browser), `
+    await expectInlineSnapshot(
+      await getCommonMetadataHeadTags(browser),
+      `
      {
        "links": [
          {
@@ -98,38 +100,29 @@ test.describe('metadata-files-static-output-static-route', { skip }, () => {
          },
        ],
      }
-    `)
+    `
+    )
   })
 
   test('should serve static files when requested to its route for static page', async () => {
-    const [
-      appleIconRes,
-      iconRes,
-      opengraphImageRes,
-      twitterImageRes,
-      sitemapRes,
-    ] = await Promise.all([
-      fetch(next.url + '/static/apple-icon.png'),
-      fetch(next.url + '/static/icon.png'),
-      fetch(next.url + '/static/opengraph-image.png'),
-      fetch(next.url + '/static/twitter-image.png'),
-      fetch(next.url + '/static/sitemap.xml'),
-    ])
+    const [appleIconRes, iconRes, opengraphImageRes, twitterImageRes, sitemapRes] =
+      await Promise.all([
+        fetch(next.url + '/static/apple-icon.png'),
+        fetch(next.url + '/static/icon.png'),
+        fetch(next.url + '/static/opengraph-image.png'),
+        fetch(next.url + '/static/twitter-image.png'),
+        fetch(next.url + '/static/sitemap.xml'),
+      ])
 
     // Compare response content with actual files
-    const [
-      actualAppleIcon,
-      actualIcon,
-      actualOpengraphImage,
-      actualTwitterImage,
-      actualSitemap,
-    ] = await Promise.all([
-      readFixtureBuffer('app/static/apple-icon.png'),
-      readFixtureBuffer('app/static/icon.png'),
-      readFixtureBuffer('app/static/opengraph-image.png'),
-      readFixtureBuffer('app/static/twitter-image.png'),
-      readFixtureText('app/static/sitemap.xml'),
-    ])
+    const [actualAppleIcon, actualIcon, actualOpengraphImage, actualTwitterImage, actualSitemap] =
+      await Promise.all([
+        readFixtureBuffer('app/static/apple-icon.png'),
+        readFixtureBuffer('app/static/icon.png'),
+        readFixtureBuffer('app/static/opengraph-image.png'),
+        readFixtureBuffer('app/static/twitter-image.png'),
+        readFixtureText('app/static/sitemap.xml'),
+      ])
 
     expect({
       appleIcon: await compareBody(appleIconRes, actualAppleIcon),

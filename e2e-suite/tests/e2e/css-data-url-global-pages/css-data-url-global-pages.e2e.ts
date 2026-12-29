@@ -7,9 +7,7 @@ import { openPage } from '../../../support/open.ts'
 test.describe(
   'css-data-url-global-pages',
   {
-    skip: process.env.IS_TURBOPACK_TEST
-      ? false
-      : 'CSS data urls are only supported in Turbopack',
+    skip: process.env.IS_TURBOPACK_TEST ? false : 'CSS data urls are only supported in Turbopack',
   },
   () => {
     const next = createNextApp({

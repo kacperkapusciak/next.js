@@ -1,7 +1,6 @@
 import { test, type Browser } from '@e2e-dev/web'
 import { expect } from 'e2e'
-import stripAnsi from 'strip-ansi'
-import { createNextApp, fileRef } from '../../../../support/next-app.ts'
+import { fileRef } from '../../../../support/next-app.ts'
 
 export const isNextDeploy = process.env.NEXT_TEST_MODE === 'deploy'
 export const isNextStart = process.env.NEXT_TEST_MODE === 'start'
@@ -42,31 +41,6 @@ export async function expectText(
 /** `hasElementByCssSelector()`. */
 export const hasElement = (browser: Browser, selector: string) =>
   browser.evaluate<boolean, string>((target) => !!document.querySelector(target), selector)
-
-/** test/e2e/app-dir/action-size-limit-test-utils.ts. */
-export function setupActionSizeLimitTests(source: string) {
-  const next = createNextApp({ source, setup: { ...appActionSetup, skipStart: true } })
-  const logs: string[] = []
-
-  test.beforeAll(async () => {
-    await next.start()
-    const onLog = (log: string) => {
-      logs.push(stripAnsi(log.trim()))
-    }
-
-    await next.call('on', 'stdout', onLog)
-    await next.call('on', 'stderr', onLog)
-  })
-  test.afterAll(() => next.stop())
-
-  test.afterEach(async () => {
-    logs.length = 0
-
-    await next.call('stop')
-  })
-
-  return { next, logs }
-}
 
 /** test/e2e/app-dir/actions/account-for-overhead.js. */
 export function accountForOverhead(megaBytes: number) {

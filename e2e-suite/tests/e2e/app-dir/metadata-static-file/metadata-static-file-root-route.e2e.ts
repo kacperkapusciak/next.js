@@ -42,7 +42,9 @@ test.describe('metadata-files-static-output-root-route', { skip }, () => {
   test('should have correct link tags for root page', async ({ browser }) => {
     await openPage(browser, next, '/')
 
-    await expectInlineSnapshot(await getCommonMetadataHeadTags(browser), `
+    await expectInlineSnapshot(
+      await getCommonMetadataHeadTags(browser),
+      `
      {
        "links": [
          {
@@ -61,7 +63,8 @@ test.describe('metadata-files-static-output-root-route', { skip }, () => {
          },
        ],
      }
-    `)
+    `
+    )
   })
 
   test('should serve static files when requested to its route', async () => {
@@ -73,13 +76,12 @@ test.describe('metadata-files-static-output-root-route', { skip }, () => {
     ])
 
     // Compare response content with actual files
-    const [actualFavicon, actualManifest, actualRobots, actualSitemap] =
-      await Promise.all([
-        readFixtureBuffer('app/favicon.ico'),
-        readFixtureText('app/manifest.json'),
-        readFixtureText('app/robots.txt'),
-        readFixtureText('app/sitemap.xml'),
-      ])
+    const [actualFavicon, actualManifest, actualRobots, actualSitemap] = await Promise.all([
+      readFixtureBuffer('app/favicon.ico'),
+      readFixtureText('app/manifest.json'),
+      readFixtureText('app/robots.txt'),
+      readFixtureText('app/sitemap.xml'),
+    ])
 
     expect({
       favicon: await compareBody(faviconRes, actualFavicon),

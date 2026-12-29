@@ -26,6 +26,9 @@ test.describe('PPR - partial hydration', { skip: forceGate('!deploy') }, () => {
     return
   }
 
+  const patchMarkerFile = (run: () => Promise<void>) =>
+    next.patchFile('slowComponentReady', 'marker file', run)
+
   for (const { description, path } of [
     {
       description: 'Static shell, no streaming metadata',
@@ -68,15 +71,16 @@ test.describe('PPR - partial hydration', { skip: forceGate('!deploy') }, () => {
         await fallback.waitFor({ timeout: 5_000 })
         await expect(fallback).toContainText('Loading...')
 
-        await next.patchFile('slowComponentReady', 'marker file', async () => {
+        await patchMarkerFile(async () => {
           await browser
             .locator('#dynamic-hydrated[data-is-hydrated="true"]')
+            .first()
             .waitFor({ timeout: 10_000 })
-          await expect(browser.locator('#dynamic')).toHaveText(/Random value: \d+/)
+          await expect(browser.locator('#dynamic').first()).toHaveText(/Random value: \d+/)
           // The shell should still be hydrated after the dynamic content arrives.
-          expect(await browser.locator('#shell-hydrated').getAttribute('data-is-hydrated')).toBe(
-            'true'
-          )
+          expect(
+            await browser.locator('#shell-hydrated').first().getAttribute('data-is-hydrated')
+          ).toBe('true')
         })
 
         // If the HTML and RSC streams were interleaved correctly, we shouldn't be in quirks mode
@@ -120,7 +124,7 @@ test.describe('PPR - partial hydration', { skip: forceGate('!deploy') }, () => {
 
       test('should display the shell without JS', async ({ browser }) => {
         // patch the marker file right away so that `load` finishes quickly
-        await next.patchFile('slowComponentReady', 'marker file', async () => {
+        await patchMarkerFile(async () => {
           await openPage(browser, next, path, {
             disableJavaScript: true,
             waitUntil: 'load', // Unlike the previous test, we want the page to load fully

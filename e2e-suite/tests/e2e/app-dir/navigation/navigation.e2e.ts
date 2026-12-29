@@ -283,7 +283,10 @@ test.describe('app dir - navigation', () => {
   test.describe('navigations when attaching a Proxy to `window.Promise`', () => {
     test('should navigate without issue', async ({ browser }) => {
       await openPage(browser, next, '/nested-navigation')
-      await browser.evaluate(`window.Promise = new Proxy(window.Promise, {}); null`)
+      await browser.evaluate(() => {
+        window.Promise = new Proxy(window.Promise, {})
+        return null
+      })
 
       await expectText(browser, 'h1', 'Home')
 

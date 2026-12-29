@@ -11,7 +11,8 @@ import { innerText } from '../../../../support/page.ts'
 
 test.describe('use-cache-custom-handler-dev', () => {
   const next = createNextApp({
-    source: 'test/development/app-dir/use-cache-custom-handler-dev/use-cache-custom-handler-dev.test.ts',
+    source:
+      'test/development/app-dir/use-cache-custom-handler-dev/use-cache-custom-handler-dev.test.ts',
   })
   test.beforeAll(() => next.start())
   test.afterAll(() => next.stop())

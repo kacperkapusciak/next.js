@@ -3,6 +3,7 @@
 import { setTimeout as waitFor } from 'node:timers/promises'
 import { test, type Browser } from '@e2e-dev/web'
 import { expect } from 'e2e'
+import { livePage } from '../../../../support/live-page.ts'
 import { createNextApp } from '../../../../support/next-app.ts'
 import { openPage } from '../../../../support/open.ts'
 import { expectInlineSnapshot } from '../../../../support/overlay.ts'
@@ -377,11 +378,12 @@ test.describe('cache-indicator', () => {
 
       await browser.locator('[data-cache-disabled]').first().click()
 
-      const article = browser.locator('.dev-tools-info-article').first()
-      await article.waitFor({ timeout: 5000 })
+      const article = '.dev-tools-info-article'
+      await browser.locator(article).first().waitFor({ timeout: 5000 })
       await expect(async () => {
+        // e2e reads text without its line breaks, and the article is in a shadow root.
         await expectInlineSnapshot(
-          await article.textContent(),
+          await livePage().locator(article).first().innerText(),
           `
          "While loading this page, all caches were bypassed.
 

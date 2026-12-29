@@ -1,17 +1,57 @@
 // Ported from test/development/app-dir/create-next-app-default/create-next-app-default.test.ts
 import { spawn } from 'node:child_process'
-import { join } from 'node:path'
+import { createRequire } from 'node:module'
+import { join, resolve } from 'node:path'
 import { test } from '@e2e-dev/web'
 import { expect } from 'e2e'
+import execa from 'execa'
 import { browserLogs, openPage } from '../../../../support/open.ts'
 import { loadRepoHelper } from '../../../../support/overlay.ts'
 
 const { findPort, killApp } = await loadRepoHelper<
   typeof import('../../../../../test/lib/next-test-utils.ts')
 >('test/lib/next-test-utils.ts')
-const { resolveNextTgzFilename, run, useTempDir } = await loadRepoHelper<
-  typeof import('../../../../../test/production/create-next-app/utils.ts')
->('test/production/create-next-app/utils.ts')
+const { useTempDir } = await loadRepoHelper<
+  typeof import('../../../../../test/lib/use-temp-dir.ts')
+>('test/lib/use-temp-dir.ts')
+const { resolveTestPkgPaths, serializeTestPkgPathsEnv } = await loadRepoHelper<
+  typeof import('../../../../../test/production/create-next-app/lib/test-pkg-paths.ts')
+>('test/production/create-next-app/lib/test-pkg-paths.ts')
+
+// `resolveNextTgzFilename()` and `run()` of `test/production/create-next-app/utils.ts`,
+// which also imports the TypeScript source of `create-next-app` and does not load here.
+const CNA_PATH = createRequire(import.meta.url).resolve('create-next-app/dist/index.js')
+
+function resolveNextTgzFilename(): string {
+  const tarballPath = resolveTestPkgPaths()?.get('next')
+  if (!tarballPath) {
+    throw new Error(
+      `Could not find packed "next" tarball. ` +
+        `Run "pnpm turbo run pack-for-isolated-tests" first, ` +
+        `or run this test via "node run-tests.js".`
+    )
+  }
+  return tarballPath
+}
+
+const run = (args: string[], nextJSVersion: string, { cwd }: { cwd: string }) =>
+  execa('node', [CNA_PATH, ...args], {
+    // Close stdin so unexpected prompts fail fast instead of hanging.
+    stdio: ['ignore', 'inherit', 'inherit'],
+    cwd,
+    env: {
+      ...process.env,
+      // Mirrors CI, where CNA falls back to npm.
+      npm_config_user_agent: undefined,
+      // Extra fetch retries, so transient registry aborts don't fail the suite.
+      npm_config_fetch_retries: '5',
+      npm_config_fetch_retry_mintimeout: '2000',
+      npm_config_fetch_retry_maxtimeout: '15000',
+      NEXT_TEST_PKG_PATHS: serializeTestPkgPathsEnv(),
+      NEXT_PRIVATE_TEST_CONFIG_DIR: resolve(cwd, '.create-next-app'),
+      NEXT_PRIVATE_TEST_VERSION: nextJSVersion,
+    },
+  })
 
 const TEST_TIMEOUT_MS = 5 * 60 * 1000
 

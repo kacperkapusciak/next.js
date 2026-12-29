@@ -51,9 +51,8 @@ async function expectLogoToStayAnchored(browser: Browser) {
     const portal = [...document.querySelectorAll('nextjs-portal')].find((el) =>
       el.shadowRoot!.querySelector('[data-next-badge]')
     )!
-    portal.shadowRoot!.querySelector<HTMLElement>(
-      '[data-next-badge]'
-    )!.style.transitionDuration = '60s'
+    portal.shadowRoot!.querySelector<HTMLElement>('[data-next-badge]')!.style.transitionDuration =
+      '60s'
     return null
   })
   for (const button of [collapse, logo]) {
@@ -117,9 +116,7 @@ test.describe('devtools-position-bottom-left', () => {
     expect(style).toContain('left: 20px')
   })
 
-  test('keeps the logo anchored when collapsing and reopening on the left', async ({
-    browser,
-  }) => {
+  test('keeps the logo anchored when collapsing and reopening on the left', async ({ browser }) => {
     await openPage(browser, next, '/')
     await expectLogoToStayAnchored(browser)
   })

@@ -17,7 +17,9 @@ test.describe('cache-components-segment-configs', () => {
   test.beforeAll(() => next.start())
   test.afterAll(() => next.stop())
 
-  test("it should error when using segment configs that aren't supported by cacheComponents", async ({ browser }) => {
+  test("it should error when using segment configs that aren't supported by cacheComponents", async ({
+    browser,
+  }) => {
     if (isNextDev) {
       await next.call('start')
 
@@ -180,9 +182,7 @@ test.describe('cache-components-segment-configs layout propagation', () => {
 })
 
 function expectLinesToAppearTogether(output: string, lines: string[]) {
-  const escapedLines = lines.map((line) =>
-    line.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-  )
+  const escapedLines = lines.map((line) => line.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
   const pattern = new RegExp(escapedLines.join('\\s*'), 's')
   expect(output).toMatch(pattern)
 }

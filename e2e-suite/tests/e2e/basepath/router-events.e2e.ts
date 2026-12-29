@@ -25,12 +25,9 @@ test.describe('basePath', () => {
   test.afterAll(() => next.stop())
 
   const waitForRouter = (browser: Browser) =>
-    expect
-      .poll(() => browser.evaluate('window.next.router.isReady'), { timeout: 3000 })
-      .toBe(true)
+    expect.poll(() => browser.evaluate('window.next.router.isReady'), { timeout: 3000 }).toBe(true)
 
-  const getEventLog = (browser: Browser) =>
-    browser.evaluate<RouterEvent[]>('window._getEventLog()')
+  const getEventLog = (browser: Browser) => browser.evaluate<RouterEvent[]>('window._getEventLog()')
 
   test('should use urls with basepath in router events', async ({ browser }) => {
     await openPage(browser, next, `${basePath}/hello`)
@@ -40,18 +37,14 @@ test.describe('basePath', () => {
     await browser.locator('#other-page-title').waitFor()
 
     const eventLog = await getEventLog(browser)
-    expect(
-      eventLog.filter((item) => (item[1] as string | null)?.endsWith('/other-page'))
-    ).toEqual([
+    expect(eventLog.filter((item) => (item[1] as string | null)?.endsWith('/other-page'))).toEqual([
       ['routeChangeStart', `${basePath}/other-page`, { shallow: false }],
       ['beforeHistoryChange', `${basePath}/other-page`, { shallow: false }],
       ['routeChangeComplete', `${basePath}/other-page`, { shallow: false }],
     ])
   })
 
-  test('should use urls with basepath in router events for hash changes', async ({
-    browser,
-  }) => {
+  test('should use urls with basepath in router events for hash changes', async ({ browser }) => {
     await openPage(browser, next, `${basePath}/hello`)
     await waitForRouter(browser)
     await browser.evaluate('window._clearEventLog()')
@@ -79,13 +72,7 @@ test.describe('basePath', () => {
     const eventLog = await getEventLog(browser)
     expect(eventLog).toEqual([
       ['routeChangeStart', `${basePath}/slow-route`, { shallow: false }],
-      [
-        'routeChangeError',
-        'Route Cancelled',
-        true,
-        `${basePath}/slow-route`,
-        { shallow: false },
-      ],
+      ['routeChangeError', 'Route Cancelled', true, `${basePath}/slow-route`, { shallow: false }],
       ['routeChangeStart', `${basePath}/other-page`, { shallow: false }],
       ['beforeHistoryChange', `${basePath}/other-page`, { shallow: false }],
       ['routeChangeComplete', `${basePath}/other-page`, { shallow: false }],

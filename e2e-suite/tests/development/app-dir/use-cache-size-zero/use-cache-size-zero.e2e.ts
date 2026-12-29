@@ -90,7 +90,9 @@ test.describe('use-cache-size-zero', () => {
       .poll(
         async () => {
           const response = await fetch(`${next.url}/reload`)
-          return cheerio.load(await response.text())('#value').text()
+          return cheerio
+            .load(await response.text())('#value')
+            .text()
         },
         { timeout: 3000 }
       )

@@ -161,17 +161,23 @@ test.describe('app dir - next/font', () => {
         await openPage(browser, next, '/')
 
         // layout
-        expect(await computedStyle(browser, '#root-layout', 'fontFamily')).toMatch(/^font1, "font1 Fallback"$/)
+        expect(await computedStyle(browser, '#root-layout', 'fontFamily')).toMatch(
+          /^font1, "font1 Fallback"$/
+        )
         expect(await computedStyle(browser, '#root-layout', 'fontWeight')).toBe('400')
         expect(await computedStyle(browser, '#root-layout', 'fontStyle')).toBe('normal')
 
         // page
-        expect(await computedStyle(browser, '#root-page', 'fontFamily')).toMatch(/^font2, "font2 Fallback"$/)
+        expect(await computedStyle(browser, '#root-page', 'fontFamily')).toMatch(
+          /^font2, "font2 Fallback"$/
+        )
         expect(await computedStyle(browser, '#root-page', 'fontWeight')).toBe('400')
         expect(await computedStyle(browser, '#root-page', 'fontStyle')).toBe('normal')
 
         // Comp
-        expect(await computedStyle(browser, '#root-comp', 'fontFamily')).toMatch(/^font3, "font3 Fallback"$$/)
+        expect(await computedStyle(browser, '#root-comp', 'fontFamily')).toMatch(
+          /^font3, "font3 Fallback"$$/
+        )
         expect(await computedStyle(browser, '#root-comp', 'fontWeight')).toBe('900')
         expect(await computedStyle(browser, '#root-comp', 'fontStyle')).toBe('italic')
       })
@@ -180,22 +186,30 @@ test.describe('app dir - next/font', () => {
         await openPage(browser, next, '/client')
 
         // root layout
-        expect(await computedStyle(browser, '#root-layout', 'fontFamily')).toMatch(/^font1, "font1 Fallback"$/)
+        expect(await computedStyle(browser, '#root-layout', 'fontFamily')).toMatch(
+          /^font1, "font1 Fallback"$/
+        )
         expect(await computedStyle(browser, '#root-layout', 'fontWeight')).toBe('400')
         expect(await computedStyle(browser, '#root-layout', 'fontStyle')).toBe('normal')
 
         // layout
-        expect(await computedStyle(browser, '#client-layout', 'fontFamily')).toMatch(/^font4, "font4 Fallback"$/)
+        expect(await computedStyle(browser, '#client-layout', 'fontFamily')).toMatch(
+          /^font4, "font4 Fallback"$/
+        )
         expect(await computedStyle(browser, '#client-layout', 'fontWeight')).toBe('100')
         expect(await computedStyle(browser, '#client-layout', 'fontStyle')).toBe('normal')
 
         // page
-        expect(await computedStyle(browser, '#client-page', 'fontFamily')).toMatch(/^font5, "font5 Fallback"$/)
+        expect(await computedStyle(browser, '#client-page', 'fontFamily')).toMatch(
+          /^font5, "font5 Fallback"$/
+        )
         expect(await computedStyle(browser, '#client-page', 'fontWeight')).toBe('400')
         expect(await computedStyle(browser, '#client-page', 'fontStyle')).toBe('italic')
 
         // Comp
-        expect(await computedStyle(browser, '#client-comp', 'fontFamily')).toMatch(/^font6, "font6 Fallback"$$/)
+        expect(await computedStyle(browser, '#client-comp', 'fontFamily')).toMatch(
+          /^font6, "font6 Fallback"$$/
+        )
         expect(await computedStyle(browser, '#client-comp', 'fontWeight')).toBe('400')
         expect(await computedStyle(browser, '#client-comp', 'fontStyle')).toBe('normal')
       })
@@ -246,9 +260,7 @@ test.describe('app dir - next/font', () => {
                 /\/_next\/static\/(immutable\/)?media\/(.*)-s.p.(.*)\.woff2/
               )
             } else {
-              expect(link.href).toMatch(
-                /\/_next\/static\/(immutable\/)?media\/(.*)-s.p.woff2/
-              )
+              expect(link.href).toMatch(/\/_next\/static\/(immutable\/)?media\/(.*)-s.p.woff2/)
             }
             expect(link.rel).toBe('preload')
             expect(link.type).toBe('font/woff2')
@@ -271,9 +283,7 @@ test.describe('app dir - next/font', () => {
                 /\/_next\/static\/(immutable\/)?media\/(.*)-s.p.(.*)\.woff2/
               )
             } else {
-              expect(link.href).toMatch(
-                /\/_next\/static\/(immutable\/)?media\/(.*)-s.p.woff2/
-              )
+              expect(link.href).toMatch(/\/_next\/static\/(immutable\/)?media\/(.*)-s.p.woff2/)
             }
             expect(link.rel).toBe('preload')
             expect(link.type).toBe('font/woff2')
@@ -296,9 +306,7 @@ test.describe('app dir - next/font', () => {
                 /\/_next\/static\/(immutable\/)?media\/(.*)-s.p.(.*)\.woff2/
               )
             } else {
-              expect(link.href).toMatch(
-                /\/_next\/static\/(immutable\/)?media\/(.*)-s.p.woff2/
-              )
+              expect(link.href).toMatch(/\/_next\/static\/(immutable\/)?media\/(.*)-s.p.woff2/)
             }
             expect(link.rel).toBe('preload')
             expect(link.type).toBe('font/woff2')
@@ -321,9 +329,7 @@ test.describe('app dir - next/font', () => {
                 /\/_next\/static\/(immutable\/)?media\/(.*)-s.p.(.*)\.woff2/
               )
             } else {
-              expect(link.href).toMatch(
-                /\/_next\/static\/(immutable\/)?media\/(.*)-s.p.woff2/
-              )
+              expect(link.href).toMatch(/\/_next\/static\/(immutable\/)?media\/(.*)-s.p.woff2/)
             }
             expect(link.rel).toBe('preload')
             expect(link.type).toBe('font/woff2')
@@ -369,13 +375,9 @@ test.describe('app dir - next/font', () => {
         expect(await preloadBeforeNavigation.count()).toBe(1)
         const href = await preloadBeforeNavigation.getAttribute('href')
         if (process.env.IS_TURBOPACK_TEST) {
-          expect(href).toMatch(
-            /\/_next\/static\/(immutable\/)?media\/(.*)-s\.p\.(.*)\.woff2/
-          )
+          expect(href).toMatch(/\/_next\/static\/(immutable\/)?media\/(.*)-s\.p\.(.*)\.woff2/)
         } else {
-          expect(href).toMatch(
-            /\/_next\/static\/(immutable\/)?media\/(.*)-s\.p\.woff2/
-          )
+          expect(href).toMatch(/\/_next\/static\/(immutable\/)?media\/(.*)-s\.p\.woff2/)
         }
 
         // Navigate to a page that also imports that font
@@ -388,13 +390,9 @@ test.describe('app dir - next/font', () => {
 
         const href2 = await preloadAfterNavigation.getAttribute('href')
         if (process.env.IS_TURBOPACK_TEST) {
-          expect(href2).toMatch(
-            /\/_next\/static\/(immutable\/)?media\/(.*)-s\.p\.(.*)\.woff2/
-          )
+          expect(href2).toMatch(/\/_next\/static\/(immutable\/)?media\/(.*)-s\.p\.(.*)\.woff2/)
         } else {
-          expect(href2).toMatch(
-            /\/_next\/static\/(immutable\/)?media\/(.*)-s\.p\.woff2/
-          )
+          expect(href2).toMatch(/\/_next\/static\/(immutable\/)?media\/(.*)-s\.p\.woff2/)
         }
       })
     })
@@ -408,10 +406,7 @@ test.describe('app dir - next/font', () => {
           // Break file
           await next.patchFile(
             'fonts/index.js',
-            font1Content.replace(
-              './font1_roboto.woff2',
-              './does-not-exist.woff2'
-            )
+            font1Content.replace('./font1_roboto.woff2', './does-not-exist.woff2')
           )
           await overlay(browser).waitForRedbox()
           expect(await overlay(browser).getRedboxSource()).toContain(

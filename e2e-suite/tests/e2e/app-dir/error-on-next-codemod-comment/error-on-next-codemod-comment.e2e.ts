@@ -1,7 +1,6 @@
 // Ported from test/e2e/app-dir/error-on-next-codemod-comment/error-on-next-codemod-comment.test.ts
 // Sandbox: fresh
 import { test } from '@e2e-dev/web'
-import { AsyncResource } from 'node:async_hooks'
 import { expect } from 'e2e'
 import { createNextApp, isNextDev } from '../../../../support/next-app.ts'
 import { openPage } from '../../../../support/open.ts'
@@ -90,13 +89,13 @@ test.describe('app-dir - error-on-next-codemod-comment', () => {
           ),
         // `patchFile` runs its callback from the app host's messages, outside this test.
         // Bound to the test, e2e does not cancel its steps.
-        AsyncResource.bind(async () => {
+        async () => {
           await openPage(browser, next, '/')
           // 10 s for `retry`, and 5 s for the last attempt it may start.
           await expect(async () => {
             await overlay(browser).waitForRedbox()
           }).toPass({ timeout: 15_000 })
-        })
+        }
       )
     })
 
@@ -108,12 +107,12 @@ test.describe('app-dir - error-on-next-codemod-comment', () => {
       await next.patchFile(
         'app/page.tsx',
         (code) => code!.replace('// @next-codemod-error remove jsx of next line', ''),
-        AsyncResource.bind(async () => {
+        async () => {
           // 10 s for `retry`, and 5 s for the last attempt it may start.
           await expect(async () => {
             await overlay(browser).waitForNoRedbox()
           }).toPass({ timeout: 15_000 })
-        })
+        }
       )
     })
 
@@ -125,12 +124,12 @@ test.describe('app-dir - error-on-next-codemod-comment', () => {
       await next.patchFile(
         'app/page.tsx',
         (code) => code!.replace('@next-codemod-error', '@next-codemod-bypass'),
-        AsyncResource.bind(async () => {
+        async () => {
           // 10 s for `retry`, and 5 s for the last attempt it may start.
           await expect(async () => {
             await overlay(browser).waitForNoRedbox()
           }).toPass({ timeout: 15_000 })
-        })
+        }
       )
     })
   } else {

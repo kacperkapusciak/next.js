@@ -38,10 +38,9 @@ test.describe('basePath query/hash handling', () => {
       await openPage(browser, next, `${basePath}${search || ''}${hash || ''}`)
 
       await expect
-        .poll(
-          () => browser.evaluate('window.next.router.isReady ? "ready" : "not ready"'),
-          { timeout: 30_000 }
-        )
+        .poll(() => browser.evaluate('window.next.router.isReady ? "ready" : "not ready"'), {
+          timeout: 30_000,
+        })
         .toBe('ready')
       expect(await browser.evaluate('window.location.pathname')).toBe(basePath)
       expect(await browser.evaluate('window.location.search')).toBe(search || '')

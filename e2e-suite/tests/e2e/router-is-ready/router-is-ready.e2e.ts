@@ -18,9 +18,7 @@ test.describe('router.isReady', () => {
       })
       .toEqual(expected.sort())
 
-  test('isReady should be true immediately for getInitialProps page', async ({
-    browser,
-  }) => {
+  test('isReady should be true immediately for getInitialProps page', async ({ browser }) => {
     await openPage(browser, next, '/gip')
     await checkIsReadyValues(browser, [true])
   })
@@ -32,9 +30,7 @@ test.describe('router.isReady', () => {
     await checkIsReadyValues(browser, [true])
   })
 
-  test('isReady should be true immediately for getServerSideProps page', async ({
-    browser,
-  }) => {
+  test('isReady should be true immediately for getServerSideProps page', async ({ browser }) => {
     await openPage(browser, next, '/gssp')
     await checkIsReadyValues(browser, [true])
   })

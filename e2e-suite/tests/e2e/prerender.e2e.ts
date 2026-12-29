@@ -1,6 +1,5 @@
 // Ported from test/e2e/prerender.test.ts
 // Sandbox: fresh
-import { AsyncResource } from 'node:async_hooks'
 import { stat } from 'node:fs/promises'
 import { join, sep } from 'node:path'
 import { setTimeout as waitFor } from 'node:timers/promises'
@@ -81,14 +80,6 @@ test.describe('Prerender', () => {
 
   const manualRevalidate = (query: Record<string, string>, init?: RequestInit) =>
     request(`/api/manual-revalidate?${new URLSearchParams(query)}`, init)
-
-  // The callback arrives as a message from the app's host, outside this test's async context,
-  // and e2e cancels every poll started there. Binding it keeps the polls in the test.
-  const patchFile = (
-    filename: string,
-    content: Parameters<typeof next.patchFile>[1],
-    run: () => Promise<void>
-  ) => next.patchFile(filename, content, AsyncResource.bind(run))
 
   async function waitForCacheWrite(
     prerenderPath: string,
@@ -994,7 +985,7 @@ test.describe('Prerender', () => {
         return
       }
 
-      await patchFile('resolve-static-props', '', async () => {
+      await next.patchFile('resolve-static-props', '', async () => {
         // wait for fallback data to load
         await expect.poll(() => readText(browser, 'p'), { timeout: 30_000 }).toMatch(/Post/)
 
@@ -1014,7 +1005,7 @@ test.describe('Prerender', () => {
     // patchFile does not work with deploy tests
     if (!isDeploy) {
       test('should handle fallback only page correctly data', async () => {
-        await patchFile('resolve-static-props', '', async () => {
+        await next.patchFile('resolve-static-props', '', async () => {
           const data = JSON.parse(
             await render(`/_next/data/${buildId}/fallback-only/second%2Fpost.json`)
           )
@@ -1146,7 +1137,7 @@ test.describe('Prerender', () => {
 
     if (isNextDev) {
       test('should not show warning from url prop being returned', async () => {
-        await patchFile(
+        await next.patchFile(
           'pages/url-prop.js',
           `
         export async function getStaticProps() {
@@ -1234,7 +1225,7 @@ test.describe('Prerender', () => {
       })
 
       test('should error on bad object from getStaticProps', async () => {
-        await patchFile(
+        await next.patchFile(
           'pages/index.js',
           (content) => content!.replace(/\/\/ bad-prop/, 'another: true,'),
           async () =>
@@ -1246,7 +1237,7 @@ test.describe('Prerender', () => {
       })
 
       test('should error on dynamic page without getStaticPaths', async () => {
-        await patchFile(
+        await next.patchFile(
           'pages/temp/[slug].js',
           `
           export async function getStaticProps() {
@@ -1269,7 +1260,7 @@ test.describe('Prerender', () => {
       })
 
       test('should error on dynamic page without getStaticPaths returning fallback property', async () => {
-        await patchFile(
+        await next.patchFile(
           'pages/temp2/[slug].js',
           `
           export async function getStaticPaths() {
@@ -2268,7 +2259,7 @@ test.describe('Prerender', () => {
 
     if (!isDev && !isDeploy) {
       test('should automatically reset cache TTL when an error occurs and build cache was available', async () => {
-        await patchFile('error.txt', 'yes', async () => {
+        await next.patchFile('error.txt', 'yes', async () => {
           await waitFor(2000)
 
           for (let i = 0; i < 5; i++) {
@@ -2290,7 +2281,7 @@ test.describe('Prerender', () => {
         expect(res.status).toBe(200)
         await waitFor(2000)
 
-        await patchFile('error.txt', 'yes', async () => {
+        await next.patchFile('error.txt', 'yes', async () => {
           for (let i = 0; i < 5; i++) {
             const res = await request('/blocking-fallback/test-errors-2')
             expect(res.status).toBe(200)

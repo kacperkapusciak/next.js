@@ -28,13 +28,13 @@ test.describe('prefetch={true} with instant route', () => {
   }
 
   async function expectCachedContent(browser: Browser) {
-    const cached = browser.locator('#cached-content')
+    const cached = browser.locator('#cached-content').first()
     await cached.waitFor({ timeout: 5_000 })
     await expect(cached).toContainText('Cached content')
   }
 
   async function expectDynamicContent(browser: Browser) {
-    const dynamic = browser.locator('#dynamic-content')
+    const dynamic = browser.locator('#dynamic-content').first()
     await dynamic.waitFor({ timeout: 5_000 })
     await expect(dynamic).toHaveText('Dynamic content')
   }

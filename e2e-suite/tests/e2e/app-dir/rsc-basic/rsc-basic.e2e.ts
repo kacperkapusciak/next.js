@@ -1,5 +1,5 @@
 // Ported from test/e2e/app-dir/rsc-basic/rsc-basic.test.ts
-// Sandbox: webpack
+// Sandbox: fresh webpack
 import { createRequire } from 'node:module'
 import path from 'node:path'
 import { setTimeout } from 'node:timers/promises'

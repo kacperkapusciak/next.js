@@ -5,7 +5,9 @@ import { openPage } from '../../../../support/open.ts'
 import { expectRedbox } from '../../../../support/overlay.ts'
 
 test.describe('app dir - dynamic error trace', () => {
-  const next = createNextApp({ source: 'test/development/app-dir/dynamic-error-trace/index.test.ts' })
+  const next = createNextApp({
+    source: 'test/development/app-dir/dynamic-error-trace/index.test.ts',
+  })
   test.beforeAll(() => next.start())
   test.afterAll(() => next.stop())
 

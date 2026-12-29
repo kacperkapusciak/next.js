@@ -29,8 +29,7 @@ for (const { title, dependencies, nextConfig } of [
 ]) {
   test.describe(`Basic Module Prepend Data Support (${title})`, () => {
     const next = createNextApp({
-      source:
-        'test/e2e/app-dir/scss/basic-module-prepend-data/basic-module-prepend-data.test.ts',
+      source: 'test/e2e/app-dir/scss/basic-module-prepend-data/basic-module-prepend-data.test.ts',
       setup: { dependencies, nextConfig },
     })
     test.beforeAll(() => next.start())
@@ -40,9 +39,7 @@ for (const { title, dependencies, nextConfig } of [
       await openPage(browser, next, '/')
       await browser.locator('#verify-red').waitFor({ timeout: 5000 })
       expect(
-        await browser.evaluate(
-          () => getComputedStyle(document.querySelector('#verify-red')!).color
-        )
+        await browser.evaluate(() => getComputedStyle(document.querySelector('#verify-red')!).color)
       ).toBe('rgb(255, 0, 0)')
     })
   })

@@ -45,7 +45,9 @@ test.describe('render-path tracing', () => {
   }
 
   const renderText = async (pathname: string) =>
-    cheerio.load(await (await fetch(next.url + pathname)).text())('p').text()
+    cheerio
+      .load(await (await fetch(next.url + pathname)).text())('p')
+      .text()
 
   test('records startup, compilation and backdated request spans across an edit', async ({
     browser,

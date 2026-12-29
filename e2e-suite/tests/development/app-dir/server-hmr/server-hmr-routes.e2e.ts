@@ -1,5 +1,4 @@
 // Ported from test/development/app-dir/server-hmr/server-hmr-routes.test.ts
-import { AsyncResource } from 'node:async_hooks'
 // Sandbox: fresh
 import { test } from '@e2e-dev/web'
 import { expect } from 'e2e'
@@ -164,7 +163,7 @@ export function gamma(input: string) {
   return 'gamma:' + input
 }
 `,
-        AsyncResource.bind(async () => {
+        async () => {
           await next.patchFile(
             'app/api/new-export/gamma/route.ts',
             `import { gamma } from '../shared'
@@ -174,7 +173,7 @@ export async function GET() {
   return Response.json({ result: gamma('h'), evaluatedAt })
 }
 `,
-            AsyncResource.bind(async () => {
+            async () => {
               // The first request to the new route compiles it, which can take
               // most of the default retry duration.
               await expect(async () => {
@@ -187,9 +186,9 @@ export async function GET() {
               expect(
                 (await next.get<string>('cliOutput')).slice(outputLengthBeforePatch)
               ).not.toContain('is not a function')
-            })
+            }
           )
-        })
+        }
       )
     })
 
@@ -212,7 +211,7 @@ export async function gamma(input: string) {
   return 'gamma:' + input
 }
 `,
-        AsyncResource.bind(async () => {
+        async () => {
           await next.patchFile(
             'app/api/new-export-cached/gamma/route.ts',
             `import { gamma } from '../shared'
@@ -221,7 +220,7 @@ export async function GET() {
   return Response.json({ result: await gamma('h') })
 }
 `,
-            AsyncResource.bind(async () => {
+            async () => {
               await expect(async () => {
                 expect(await fetchJson('/api/new-export-cached/gamma')).toEqual({
                   result: 'gamma:h',
@@ -230,9 +229,9 @@ export async function GET() {
               expect(
                 (await next.get<string>('cliOutput')).slice(outputLengthBeforePatch)
               ).not.toContain('is not a function')
-            })
+            }
           )
-        })
+        }
       )
     })
   })

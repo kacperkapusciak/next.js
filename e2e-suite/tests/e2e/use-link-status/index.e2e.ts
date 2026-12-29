@@ -121,7 +121,9 @@ test.describe('useLinkStatus', () => {
     await browser.locator('[data-testid="post-2-page"]').waitFor({ timeout: 10_000 })
   })
 
-  test('should remove pending state when server action triggers a redirect', async ({ browser }) => {
+  test('should remove pending state when server action triggers a redirect', async ({
+    browser,
+  }) => {
     await openPage(browser, next, '/post/1')
     await waitForIdleNetwork()
     await browser.locator('[data-testid="post-1-page"]').waitFor({ timeout: 10_000 })

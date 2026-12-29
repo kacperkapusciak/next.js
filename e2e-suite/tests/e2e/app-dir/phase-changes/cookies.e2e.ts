@@ -89,22 +89,18 @@ test.describe('setting cookies', () => {
       }
     )
 
-    test(
-      'from a route handler to after via closure',
-      { skip: forceGate('!deploy') },
-      async () => {
-        const path = '/cookies/route-handler-to-after/via-closure'
-        const response = await fetch(next.url + path, { method: 'POST' })
-        await response.text()
-        expect(response.status).toBe(200)
+    test('from a route handler to after via closure', { skip: forceGate('!deploy') }, async () => {
+      const path = '/cookies/route-handler-to-after/via-closure'
+      const response = await fetch(next.url + path, { method: 'POST' })
+      await response.text()
+      expect(response.status).toBe(200)
 
-        // no cookie should be set
-        expect(response.headers.get('set-cookie')).toBe(null)
+      // no cookie should be set
+      expect(response.headers.get('set-cookie')).toBe(null)
 
-        // the .set() in after should error
-        await expect.poll(getCliOutput, { timeout: 3_000 }).toMatch(EXPECTED_ERROR_IN_AFTER)
-      }
-    )
+      // the .set() in after should error
+      await expect.poll(getCliOutput, { timeout: 3_000 }).toMatch(EXPECTED_ERROR_IN_AFTER)
+    })
 
     test('from middleware to after via closure', { skip: forceGate('!deploy') }, async () => {
       const path = '/cookies/middleware-to-after/via-closure'

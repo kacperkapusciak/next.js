@@ -9,11 +9,12 @@ import { expectRedbox } from '../../../../support/overlay.ts'
 
 const isNextDeploy = process.env.NEXT_TEST_MODE === 'deploy'
 
-process.env.__TEST_SENTINEL = 'at buildtime'
+const hostEnv = { __TEST_SENTINEL: 'at buildtime' }
 
 test.describe('dynamic-data', () => {
   const next = createNextApp({
     source: 'test/e2e/app-dir/dynamic-data/dynamic-data.test.ts',
+    hostEnv,
     setup: { files: fileRef('fixtures/main') },
   })
   test.beforeAll(() => next.start())
@@ -150,6 +151,7 @@ test.describe('dynamic-data', () => {
 test.describe('dynamic-data with dynamic = "error"', () => {
   const next = createNextApp({
     source: 'test/e2e/app-dir/dynamic-data/dynamic-data.test.ts',
+    hostEnv,
     setup: { files: fileRef('fixtures/require-static'), skipStart: true },
   })
   test.beforeAll(() => next.start())
@@ -273,6 +275,7 @@ test.describe('dynamic-data with dynamic = "error"', () => {
 test.describe('dynamic-data inside cache scope', () => {
   const next = createNextApp({
     source: 'test/e2e/app-dir/dynamic-data/dynamic-data.test.ts',
+    hostEnv,
     setup: { files: fileRef('fixtures/cache-scoped'), skipStart: true },
   })
   test.beforeAll(() => next.start())

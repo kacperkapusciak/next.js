@@ -1,5 +1,4 @@
 // Ported from test/development/app-dir/hmr-symlink/hmr-symlink.test.ts
-import { AsyncResource } from 'node:async_hooks'
 import { test, type Browser } from '@e2e-dev/web'
 import { expect } from 'e2e'
 import { createNextApp, isTurbopack } from '../../../../support/next-app.ts'
@@ -31,11 +30,7 @@ test.describe('HMR symlinks', () => {
     await next.patchFile(
       'app/symlink-target/page.tsx',
       (content) => content!.replace('symlink target', 'updated symlink target'),
-      // `patchFile` calls back outside this test's async context, where e2e
-      // cancels locator steps.
-      AsyncResource.bind(() =>
-        expectHeadingWithoutRedbox(browser, 'This is the updated symlink target')
-      )
+      () => expectHeadingWithoutRedbox(browser, 'This is the updated symlink target')
     )
   })
 

@@ -1,5 +1,4 @@
 // Ported from test/development/app-hmr/hmr-env.test.ts
-import { AsyncResource } from 'node:async_hooks'
 import { test } from '@e2e-dev/web'
 import { expect } from 'e2e'
 import { createNextApp, fileRef } from '../../../support/next-app.ts'
@@ -23,13 +22,9 @@ test.describe(`app-dir hmr-env`, () => {
       await openPage(browser, next, `/env/${page}`)
       await expectText(browser, 'p', 'mac')
 
-      await next.patchFile(
-        envFile,
-        'MY_DEVICE="ipad"',
-        AsyncResource.bind(async () => {
-          await expectText(browser, 'p', 'ipad', 15_000)
-        })
-      )
+      await next.patchFile(envFile, 'MY_DEVICE="ipad"', async () => {
+        await expectText(browser, 'p', 'ipad', 15_000)
+      })
 
       // ensure it's restored back to "mac" before the next test
       await expectText(browser, 'p', 'mac', 15_000)

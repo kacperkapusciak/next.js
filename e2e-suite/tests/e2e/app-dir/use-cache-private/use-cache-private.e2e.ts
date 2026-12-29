@@ -113,7 +113,9 @@ test.describe('use-cache-private', () => {
       const response = await fetch(next.url + '/stale-while-revalidate', {
         headers: { 'x-use-cache-private-test': headerValue },
       })
-      return cheerio.load(await response.text())('#value').text()
+      return cheerio
+        .load(await response.text())('#value')
+        .text()
     }
 
     const valueA = await renderValue('a')

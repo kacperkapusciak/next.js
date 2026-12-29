@@ -18,9 +18,7 @@ test.describe(
     test.beforeAll(() => next.start())
     test.afterAll(() => next.stop())
 
-    test('registers the service worker and controls the page at scope "/"', async ({
-      browser,
-    }) => {
+    test('registers the service worker and controls the page at scope "/"', async ({ browser }) => {
       await openPage(browser, next, '/')
 
       await expect(browser.locator('#sw-controller')).toHaveText('controlled', {
@@ -30,9 +28,7 @@ test.describe(
       const scope = (await browser.locator('#sw-scope').textContent())!
       expect(new URL(scope).pathname).toBe('/')
 
-      await expect(browser.locator('#sw-script')).toHaveText(
-        '/_next/static/service-worker/sw.js'
-      )
+      await expect(browser.locator('#sw-script')).toHaveText('/_next/static/service-worker/sw.js')
     })
 
     test('serves the worker chunk as a revalidated, mutable asset', async () => {

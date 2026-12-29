@@ -51,9 +51,7 @@ test.describe('parallel-routes-layouts', () => {
 
     // the foo slot does not match on the subroute, so we don't expect the layout or page to be rendered
     expect(layouts).toHaveLength(3)
-    expect(layouts).toEqual(
-      expect.arrayContaining(['Root Layout', 'Nested Layout', '@bar Layout'])
-    )
+    expect(layouts).toEqual(expect.arrayContaining(['Root Layout', 'Nested Layout', '@bar Layout']))
 
     // we should now see defaults being rendered for both the page & foo slots
     await expect(browser.locator('#nested-children')).toHaveText('default page')

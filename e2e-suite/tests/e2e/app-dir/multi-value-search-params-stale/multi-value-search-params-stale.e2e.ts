@@ -32,8 +32,7 @@ test.describe('multi-value-search-params-stale', () => {
     async function expectParams(expected: unknown) {
       await expect
         .poll(
-          async () =>
-            JSON.parse((await browser.locator('#search-params').textContent()) ?? ''),
+          async () => JSON.parse((await browser.locator('#search-params').textContent()) ?? ''),
           { timeout: 3000 }
         )
         .toEqual(expected)

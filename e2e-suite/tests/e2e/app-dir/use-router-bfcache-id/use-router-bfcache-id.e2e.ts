@@ -18,9 +18,16 @@ test.describe('use-router-bfcache-id', () => {
     return createRouterAct(livePage())
   }
 
+  async function typeInto(browser: Browser, selector: string, text: string) {
+    const input = browser.locator(selector).first()
+    // The input streams in hidden, inside a boundary that React has yet to reveal.
+    await input.waitFor({ timeout: 5_000 })
+    await input.pressSequentially(text)
+  }
+
   test('preserves leaf form state on browser back navigation', async ({ browser }) => {
     const act = await setup(browser, '/x/1')
-    await browser.locator('[data-testid="leaf-input"]').first().pressSequentially('hello')
+    await typeInto(browser, '[data-testid="leaf-input"]', 'hello')
 
     await act(async () => {
       await browser.locator('input[data-link-accordion="/x/2"]').first().click()
@@ -34,7 +41,7 @@ test.describe('use-router-bfcache-id', () => {
 
   test('resets leaf form state when re-entering a route via fresh push', async ({ browser }) => {
     const act = await setup(browser, '/x/1')
-    await browser.locator('[data-testid="leaf-input"]').first().pressSequentially('hello')
+    await typeInto(browser, '[data-testid="leaf-input"]', 'hello')
 
     await act(async () => {
       await browser.locator('input[data-link-accordion="/x/2"]').first().click()
@@ -52,7 +59,7 @@ test.describe('use-router-bfcache-id', () => {
 
   test('preserves shared layout state across sibling leaf navigations', async ({ browser }) => {
     const act = await setup(browser, '/x/1')
-    await browser.locator('[data-testid="layout-input"]').first().pressSequentially('layout')
+    await typeInto(browser, '[data-testid="layout-input"]', 'layout')
 
     await act(async () => {
       await browser.locator('input[data-link-accordion="/x/2"]').first().click()
@@ -66,7 +73,7 @@ test.describe('use-router-bfcache-id', () => {
 
   test('resets shared layout state when navigating across groups', async ({ browser }) => {
     const act = await setup(browser, '/x/1')
-    await browser.locator('[data-testid="layout-input"]').first().pressSequentially('layout')
+    await typeInto(browser, '[data-testid="layout-input"]', 'layout')
 
     await act(async () => {
       await browser.locator('input[data-link-accordion="/y/1"]').first().click()
@@ -80,7 +87,7 @@ test.describe('use-router-bfcache-id', () => {
 
   test('preserves form state across search-param navigation', async ({ browser }) => {
     const act = await setup(browser, '/x/1')
-    await browser.locator('[data-testid="leaf-input"]').first().pressSequentially('hello')
+    await typeInto(browser, '[data-testid="leaf-input"]', 'hello')
 
     await act(async () => {
       await browser.locator('input[data-link-accordion="/x/1?q=2"]').first().click()
@@ -101,7 +108,7 @@ test.describe('use-router-bfcache-id', () => {
     'preserves form state across query-only replace with an encoded %s parameter',
     async (_paramType, initialPath, { browser }) => {
       const act = await setup(browser, initialPath)
-      await browser.locator('[data-testid="leaf-input"]').first().pressSequentially('hello')
+      await typeInto(browser, '[data-testid="leaf-input"]', 'hello')
       const initialBFCacheId = (await browser
         .locator('[data-testid="bfcache-id"]')
         .first()
@@ -120,7 +127,7 @@ test.describe('use-router-bfcache-id', () => {
 
   test('preserves form state across router.refresh()', async ({ browser }) => {
     const act = await setup(browser, '/x/1')
-    await browser.locator('[data-testid="leaf-input"]').first().pressSequentially('hello')
+    await typeInto(browser, '[data-testid="leaf-input"]', 'hello')
 
     await act(async () => {
       await browser.locator('[data-testid="refresh"]').first().click()
@@ -133,7 +140,7 @@ test.describe('use-router-bfcache-id', () => {
     browser,
   }) => {
     const act = await setup(browser, '/x/1')
-    await browser.locator('[data-testid="leaf-input"]').first().pressSequentially('hello')
+    await typeInto(browser, '[data-testid="leaf-input"]', 'hello')
 
     await act(async () => {
       await browser.locator('input[data-link-accordion="/x/1?q=2"]').first().click()
@@ -162,7 +169,7 @@ test.describe('use-router-bfcache-id', () => {
 
   test('preserves form state across a server action that calls refresh()', async ({ browser }) => {
     const act = await setup(browser, '/x/1')
-    await browser.locator('[data-testid="leaf-input"]').first().pressSequentially('hello')
+    await typeInto(browser, '[data-testid="leaf-input"]', 'hello')
 
     await act(async () => {
       await browser.locator('[data-testid="server-action-refresh"]').first().click()

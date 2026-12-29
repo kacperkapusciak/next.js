@@ -12,6 +12,8 @@ export interface PageLog {
 }
 
 const hydrationTimeout = 10_000
+// A hydration error reaches the log up to about 20 ms after the page reports hydrated.
+const logSettleTime = 100
 
 export interface OpenOptions {
   waitUntil?: 'load' | 'domcontentloaded' | 'networkidle' | 'commit'
@@ -152,7 +154,10 @@ export async function openPage(
       })
       // The page can navigate while this runs.
       .catch(() => false)
-    if (ready) return
+    if (ready) {
+      if (options.recordLogs || options.pushErrorAsConsoleLog) await setTimeout(logSettleTime)
+      return
+    }
     await setTimeout(50)
   }
 }

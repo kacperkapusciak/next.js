@@ -161,9 +161,7 @@ test.describe('Custom routes', { skip: forceGate('!deploy') }, () => {
     const messages: unknown[] = []
     try {
       const ws = await new Promise<{ close(): void }>((resolve, reject) => {
-        let socket = new WebSocket(
-          `ws://localhost:${appPort()}/websocket-to-page`
-        )
+        let socket = new WebSocket(`ws://localhost:${appPort()}/websocket-to-page`)
         socket.on('message', (data: Buffer) => {
           messages.push(data.toString())
         })
@@ -186,9 +184,7 @@ test.describe('Custom routes', { skip: forceGate('!deploy') }, () => {
     expect(initial.status).toBe(200)
     expect(await initial.text()).toContain('this page is overridden')
 
-    const nextData = await fetchPath(
-      `/_next/data/${buildId}/overridden/first.json`
-    )
+    const nextData = await fetchPath(`/_next/data/${buildId}/overridden/first.json`)
     expect(nextData.status).toBe(200)
     expect(await nextData.json()).toEqual({
       pageProps: { params: { slug: 'first' } },
@@ -267,7 +263,9 @@ test.describe('Custom routes', { skip: forceGate('!deploy') }, () => {
     expect(await browser.evaluate('window.beforeNav ?? null')).toBe(1)
   })
 
-  test('should handle beforeFiles rewrite to partly dynamic route correctly', async ({ browser }) => {
+  test('should handle beforeFiles rewrite to partly dynamic route correctly', async ({
+    browser,
+  }) => {
     const res = await fetchPath('/nfl')
     const html = await res.text()
 
@@ -302,9 +300,7 @@ test.describe('Custom routes', { skip: forceGate('!deploy') }, () => {
     await openPage(browser, next, '/')
     await browser.evaluate('window.beforeNav = 1')
 
-    expect(await pageHtml(browser)).toContain(
-      'multi-rewrites'
-    )
+    expect(await pageHtml(browser)).toContain('multi-rewrites')
 
     await browser.evaluate('next.router.push("/rewriting-to-auto-export")')
     await browser.locator('#auto-export').waitFor({ timeout: 10_000 })
@@ -359,7 +355,9 @@ test.describe('Custom routes', { skip: forceGate('!deploy') }, () => {
     expect(res.status).toBe(500)
   })
 
-  test('should parse params correctly for rewrite to auto-export dynamic page', async ({ browser }) => {
+  test('should parse params correctly for rewrite to auto-export dynamic page', async ({
+    browser,
+  }) => {
     await openPage(browser, next, '/rewriting-to-auto-export')
     await expect.poll(() => pageHtml(browser), { timeout: 3_000 }).toMatch(/auto-export.*?hello/)
     expect(await elementJson(browser, '#query')).toEqual({
@@ -368,7 +366,9 @@ test.describe('Custom routes', { skip: forceGate('!deploy') }, () => {
     })
   })
 
-  test('should provide params correctly for rewrite to auto-export non-dynamic page', async ({ browser }) => {
+  test('should provide params correctly for rewrite to auto-export non-dynamic page', async ({
+    browser,
+  }) => {
     await openPage(browser, next, '/rewriting-to-another-auto-export/first')
 
     await expect(browser.locator('#auto-export-another')).toHaveText('auto-export another')
@@ -416,20 +416,17 @@ test.describe('Custom routes', { skip: forceGate('!deploy') }, () => {
 
   test('should handle chained redirects successfully', async () => {
     const res1 = await fetchPath('/redir-chain1', { redirect: 'manual' })
-    const res1location = new URL(res1.headers.get('location')!, res1.url)
-      .pathname
+    const res1location = new URL(res1.headers.get('location')!, res1.url).pathname
     expect(res1.status).toBe(301)
     expect(res1location).toBe('/redir-chain2')
 
     const res2 = await fetchPath(res1location, { redirect: 'manual' })
-    const res2location = new URL(res2.headers.get('location')!, res2.url)
-      .pathname
+    const res2location = new URL(res2.headers.get('location')!, res2.url).pathname
     expect(res2.status).toBe(302)
     expect(res2location).toBe('/redir-chain3')
 
     const res3 = await fetchPath(res2location, { redirect: 'manual' })
-    const res3location = new URL(res3.headers.get('location')!, res3.url)
-      .pathname
+    const res3location = new URL(res3.headers.get('location')!, res3.url).pathname
     expect(res3.status).toBe(303)
     expect(res3location).toBe('/')
   })
@@ -472,10 +469,7 @@ test.describe('Custom routes', { skip: forceGate('!deploy') }, () => {
     const res = await fetchPath('/docs/router-status/500', {
       redirect: 'manual',
     })
-    const { pathname, hash, search } = new URL(
-      res.headers.get('location')!,
-      res.url
-    )
+    const { pathname, hash, search } = new URL(res.headers.get('location')!, res.url)
     expect(res.status).toBe(301)
     expect(pathname).toBe('/docs/v2/network/status-codes')
     expect(hash).toBe('#500')
@@ -543,9 +537,7 @@ test.describe('Custom routes', { skip: forceGate('!deploy') }, () => {
   })
 
   test('should have correct encoding for params with catchall rewrite', async () => {
-    const html = await render(
-      '/catchall-rewrite/hello%20world%3Fw%3D24%26focalpoint%3Dcenter?a=b'
-    )
+    const html = await render('/catchall-rewrite/hello%20world%3Fw%3D24%26focalpoint%3Dcenter?a=b')
     const $ = cheerio.load(html)
     expect(JSON.parse($('#__NEXT_DATA__').html()!).query).toEqual({
       a: 'b',
@@ -573,10 +565,7 @@ test.describe('Custom routes', { skip: forceGate('!deploy') }, () => {
     const res = await fetchPath('/query-redirect/hello/world?a=b', {
       redirect: 'manual',
     })
-    const { pathname, searchParams } = new URL(
-      res.headers.get('location')!,
-      res.url
-    )
+    const { pathname, searchParams } = new URL(res.headers.get('location')!, res.url)
     expect(res.status).toBe(307)
     expect(pathname).toBe('/with-params')
     expect(Object.fromEntries(searchParams)).toEqual({
@@ -591,10 +580,7 @@ test.describe('Custom routes', { skip: forceGate('!deploy') }, () => {
       '/query-redirect/hello%20world%3Fw%3D24%26focalpoint%3Dcenter/world?a=b',
       { redirect: 'manual' }
     )
-    const { pathname, searchParams } = new URL(
-      res.headers.get('location')!,
-      res.url
-    )
+    const { pathname, searchParams } = new URL(res.headers.get('location')!, res.url)
     expect(res.status).toBe(307)
     expect(pathname).toBe('/with-params')
     expect(Object.fromEntries(searchParams)).toEqual({
@@ -699,7 +685,9 @@ test.describe('Custom routes', { skip: forceGate('!deploy') }, () => {
     })
   })
 
-  test('should work with rewrite when only specifying href and ends in dynamic route', async ({ browser }) => {
+  test('should work with rewrite when only specifying href and ends in dynamic route', async ({
+    browser,
+  }) => {
     await openPage(browser, next, '/nav')
     await browser.evaluate('window.beforeNav = 1')
     await browser.locator('#to-rewritten-dynamic').click()
@@ -728,9 +716,7 @@ test.describe('Custom routes', { skip: forceGate('!deploy') }, () => {
 
   test('should match /_next file after rewrite', async () => {
     await render('/hello')
-    const data = await render(
-      `/hidden/_next/static/${buildId}/_buildManifest.js`
-    )
+    const data = await render(`/hidden/_next/static/${buildId}/_buildManifest.js`)
     expect(data).toContain('/hello')
   })
 
@@ -771,9 +757,7 @@ test.describe('Custom routes', { skip: forceGate('!deploy') }, () => {
 
   test('should apply params header key/values with URL that has port', async () => {
     const res = await fetchPath('/with-params/url2/first')
-    expect(res.headers.get('x-url')).toBe(
-      'https://example.com:8080?hello=first'
-    )
+    expect(res.headers.get('x-url')).toBe('https://example.com:8080?hello=first')
   })
 
   test('should support named pattern for header key/values', async () => {
@@ -832,18 +816,13 @@ test.describe('Custom routes', { skip: forceGate('!deploy') }, () => {
   })
 
   test('should have correctly encoded query in location and refresh headers', async () => {
-    const res = await fetchPath(
-      '/redirect4?%E3%83%86%E3%82%B9%E3%83%88=%E3%81%82',
-      { redirect: 'manual' }
-    )
+    const res = await fetchPath('/redirect4?%E3%83%86%E3%82%B9%E3%83%88=%E3%81%82', {
+      redirect: 'manual',
+    })
     expect(res.status).toBe(308)
 
-    expect(res.headers.get('location')!.split('?')[1]).toBe(
-      '%E3%83%86%E3%82%B9%E3%83%88=%E3%81%82'
-    )
-    expect(res.headers.get('refresh')).toBe(
-      '0;url=/?%E3%83%86%E3%82%B9%E3%83%88=%E3%81%82'
-    )
+    expect(res.headers.get('location')!.split('?')[1]).toBe('%E3%83%86%E3%82%B9%E3%83%88=%E3%81%82')
+    expect(res.headers.get('refresh')).toBe('0;url=/?%E3%83%86%E3%82%B9%E3%83%88=%E3%81%82')
   })
 
   test('should handle basic api rewrite successfully', async () => {
@@ -866,15 +845,11 @@ test.describe('Custom routes', { skip: forceGate('!deploy') }, () => {
   })
 
   test('should handle encoded value in the pathname correctly', async () => {
-    const res = await fetchPath(
-      '/redirect/me/to-about/' + encodeURI('\\google.com'),
-      { redirect: 'manual' }
-    )
+    const res = await fetchPath('/redirect/me/to-about/' + encodeURI('\\google.com'), {
+      redirect: 'manual',
+    })
 
-    const { pathname, hostname, searchParams } = new URL(
-      res.headers.get('location') || '',
-      res.url
-    )
+    const { pathname, hostname, searchParams } = new URL(res.headers.get('location') || '', res.url)
     expect(res.status).toBe(307)
     expect(pathname).toBe(encodeURI('/\\google.com/about'))
     expect(hostname).not.toBe('google.com')
@@ -882,9 +857,7 @@ test.describe('Custom routes', { skip: forceGate('!deploy') }, () => {
   })
 
   test('should handle unnamed parameters with multi-match successfully', async () => {
-    const html = await render(
-      '/unnamed-params/nested/first/second/hello/world'
-    )
+    const html = await render('/unnamed-params/nested/first/second/hello/world')
     const params = JSON.parse(cheerio.load(html)('p').text())
     expect(params).toEqual({ test: 'hello' })
   })
@@ -1193,9 +1166,7 @@ test.describe('Custom routes', { skip: forceGate('!deploy') }, () => {
     await browser.locator('#to-overridden').click()
     await browser.locator('#query').waitFor({ timeout: 10_000 })
 
-    expect(await browser.evaluate('window.next.router.pathname')).toBe(
-      '/with-params'
-    )
+    expect(await browser.evaluate('window.next.router.pathname')).toBe('/with-params')
     expect(await elementJson(browser, '#query')).toEqual({
       overridden: '1',
       overrideMe: '1',
@@ -1378,9 +1349,7 @@ test.describe('Custom routes', { skip: forceGate('!deploy') }, () => {
 
   if (!isNextDev) {
     test('should output routes-manifest successfully', async () => {
-      const manifest = JSON.parse(
-        await next.call<string>('readFile', '.next/routes-manifest.json')
-      )
+      const manifest = JSON.parse(await next.call<string>('readFile', '.next/routes-manifest.json'))
 
       for (const route of [
         ...manifest.dynamicRoutes,
@@ -1402,7 +1371,9 @@ test.describe('Custom routes', { skip: forceGate('!deploy') }, () => {
       ])
 
       if (process.env.__NEXT_CACHE_COMPONENTS === 'true') {
-        await expectInlineSnapshot(normalizedManifest, `
+        await expectInlineSnapshot(
+          normalizedManifest,
+          `
        {
          "appType": "pages",
          "basePath": "",
@@ -2416,9 +2387,12 @@ test.describe('Custom routes', { skip: forceGate('!deploy') }, () => {
          ],
          "version": 3,
        }
-      `)
+      `
+        )
       } else {
-        await expectInlineSnapshot(normalizedManifest, `
+        await expectInlineSnapshot(
+          normalizedManifest,
+          `
        {
          "appType": "pages",
          "basePath": "",
@@ -3425,14 +3399,13 @@ test.describe('Custom routes', { skip: forceGate('!deploy') }, () => {
          ],
          "version": 3,
        }
-      `)
+      `
+        )
       }
     })
 
     test('should have redirects/rewrites in build output with debug flag', async () => {
-      const manifest = JSON.parse(
-        await next.call<string>('readFile', '.next/routes-manifest.json')
-      )
+      const manifest = JSON.parse(await next.call<string>('readFile', '.next/routes-manifest.json'))
       const cleanOutput = stripAnsi(buildCliOutput)
       expect(cleanOutput).toContain('Redirects')
       expect(cleanOutput).toContain('Rewrites')

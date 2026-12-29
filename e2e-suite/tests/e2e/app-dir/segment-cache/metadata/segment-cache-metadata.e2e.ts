@@ -1,4 +1,5 @@
 // Ported from test/e2e/app-dir/segment-cache/metadata/segment-cache-metadata.test.ts
+// Sandbox: fresh
 import { test } from '@e2e-dev/web'
 import { expect } from 'e2e'
 import { createRouterAct, type RouterAct } from '../../../../../support/router-act.ts'

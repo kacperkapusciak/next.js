@@ -11,7 +11,9 @@ test.describe('image-sizing-warning', () => {
   test.beforeAll(() => next.start())
   test.afterAll(() => next.stop())
 
-  test('warns about distortion while allowing cropping, source mismatches and rounding', async ({ browser }) => {
+  test('warns about distortion while allowing cropping, source mismatches and rounding', async ({
+    browser,
+  }) => {
     await openPage(browser, next, '/', { recordLogs: true })
 
     await expect
@@ -48,18 +50,14 @@ test.describe('image-sizing-warning', () => {
     // At a neighboring column width, neither dimension matches its prop.
     expect(
       await browser.evaluate(() => {
-        const img = document.getElementById(
-          'cover-neighbor'
-        ) as HTMLImageElement
+        const img = document.getElementById('cover-neighbor') as HTMLImageElement
         return [img.width, img.height]
       })
     ).toEqual([681, 721])
 
     expect(
       await browser.evaluate(() => {
-        const img = document.getElementById(
-          'source-mismatch'
-        ) as HTMLImageElement
+        const img = document.getElementById('source-mismatch') as HTMLImageElement
         return [
           img.width,
           img.height,
@@ -106,9 +104,7 @@ test.describe('image-sizing-warning', () => {
       .map((log) => log.message)
       .filter((message) => message.includes('aspect ratio'))
 
-    expect(
-      warnings.map((message) => message.match(/\?case=([^"&\s]+)/)?.[1]).sort()
-    ).toEqual([
+    expect(warnings.map((message) => message.match(/\?case=([^"&\s]+)/)?.[1]).sort()).toEqual([
       'default',
       'fill',
       'fill-neighbor',

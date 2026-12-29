@@ -20,18 +20,14 @@ test.describe('navigation-focus', () => {
 
     // Good debug info is a moving target. Use traces to find out
     // what was focused if this fails
-    await expect
-      .poll(() => focusedHref(browser), { timeout: 3000 })
-      .toBe('/interactive-segment')
+    await expect.poll(() => focusedHref(browser), { timeout: 3000 }).toBe('/interactive-segment')
   })
 
   test('navigation to a scrollable segment', async ({ browser }) => {
     await openPage(browser, next, '/')
     await browser.locator('a[href="/scrollable-segment"]').click()
 
-    await expect
-      .poll(() => focusedHref(browser), { timeout: 3000 })
-      .toBe('/scrollable-segment')
+    await expect.poll(() => focusedHref(browser), { timeout: 3000 }).toBe('/scrollable-segment')
   })
 
   test('navigation to a segment with a focusable descendant', async ({ browser }) => {

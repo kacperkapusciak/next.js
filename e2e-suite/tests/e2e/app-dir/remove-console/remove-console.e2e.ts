@@ -15,13 +15,17 @@ test.describe('remove-console', () => {
 
     const logs = await browserLogs(browser)
 
-    expect(logs).not.toContain(expect.objectContaining({
-      source: 'log',
-      message: 'MY LOG MESSAGE',
-    }))
-    expect(logs).toContain(expect.objectContaining({
-      source: 'error',
-      message: 'MY ERROR MESSAGE',
-    }))
+    expect(logs).not.toContain(
+      expect.objectContaining({
+        source: 'log',
+        message: 'MY LOG MESSAGE',
+      })
+    )
+    expect(logs).toContain(
+      expect.objectContaining({
+        source: 'error',
+        message: 'MY ERROR MESSAGE',
+      })
+    )
   })
 })

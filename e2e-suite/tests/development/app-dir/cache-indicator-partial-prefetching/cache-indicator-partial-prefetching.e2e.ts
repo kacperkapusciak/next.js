@@ -14,7 +14,8 @@ const coldCacheBadge = '[data-cold-cache-badge]'
 // shell for that navigation, so a cold cache must show the Cold cache badge.
 test.describe('cache-indicator-partial-prefetching', () => {
   const next = createNextApp({
-    source: 'test/development/app-dir/cache-indicator-partial-prefetching/cache-indicator-partial-prefetching.test.ts',
+    source:
+      'test/development/app-dir/cache-indicator-partial-prefetching/cache-indicator-partial-prefetching.test.ts',
   })
   test.beforeAll(() => next.start())
   test.afterAll(() => next.stop())

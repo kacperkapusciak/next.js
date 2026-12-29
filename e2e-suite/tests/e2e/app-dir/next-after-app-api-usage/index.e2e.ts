@@ -254,12 +254,8 @@ test.describe('nextjs APIs in after()', { skip: forceGate('!deploy') }, () => {
         // in `next start`, static routes log the error at build time
         const logs = isDynamic || isNextDev ? await getLogs() : buildLogs
         expect(logs).toContain(`[${path}] draft.isEnabled: false`)
-        expect(logs).toContain(
-          `Route ${path} used "draftMode().enable()" inside \`after()\``
-        )
-        expect(logs).toContain(
-          `Route ${path} used "draftMode().disable()" inside \`after()\``
-        )
+        expect(logs).toContain(`Route ${path} used "draftMode().enable()" inside \`after()\``)
+        expect(logs).toContain(`Route ${path} used "draftMode().disable()" inside \`after()\``)
       }).toPass({ timeout: 3_000 })
     })
 
@@ -270,156 +266,114 @@ test.describe('nextjs APIs in after()', { skip: forceGate('!deploy') }, () => {
       await expect(async () => {
         const logs = await getLogs()
         expect(logs).toContain(`[${path}] draft.isEnabled: false`)
-        expect(logs).toContain(
-          `Route ${path} used "draftMode().enable()" inside \`after()\``
-        )
-        expect(logs).toContain(
-          `Route ${path} used "draftMode().disable()" inside \`after()\``
-        )
+        expect(logs).toContain(`Route ${path} used "draftMode().enable()" inside \`after()\``)
+        expect(logs).toContain(`Route ${path} used "draftMode().disable()" inside \`after()\``)
       }).toPass({ timeout: 3_000 })
     })
   })
 
   test.describe('async APIs in promises passed to after', () => {
     test.describe('in route handlers', () => {
-      test.each(REQUEST_API_NAMES)(
-        'does not error - %s',
-        async (apiName) => {
-          const cliOutputIndex = (await getCliOutput()).length
+      test.each(REQUEST_API_NAMES)('does not error - %s', async (apiName) => {
+        const cliOutputIndex = (await getCliOutput()).length
 
-          await fetch(`${next.url}/request-apis-in-promise/route-handler?api=${apiName}`)
+        await fetch(`${next.url}/request-apis-in-promise/route-handler?api=${apiName}`)
 
-          let cliOutput = ''
-          await expect(async () => {
-            cliOutput = (await getCliOutput()).slice(cliOutputIndex)
-            expect(cliOutput).toContain(`route :: ${apiName} :: finished`)
-          }).toPass({ timeout: 3_000 })
+        let cliOutput = ''
+        await expect(async () => {
+          cliOutput = (await getCliOutput()).slice(cliOutputIndex)
+          expect(cliOutput).toContain(`route :: ${apiName} :: finished`)
+        }).toPass({ timeout: 3_000 })
 
-          expect(cliOutput).toContain(`route :: ${apiName} :: promise :: ok`)
-          expect(cliOutput).not.toContain(
-            `route :: ${apiName} :: promise :: error`
-          )
+        expect(cliOutput).toContain(`route :: ${apiName} :: promise :: ok`)
+        expect(cliOutput).not.toContain(`route :: ${apiName} :: promise :: error`)
 
-          expect(cliOutput).toContain(
-            `route :: ${apiName} :: nested after :: ok`
-          )
-          expect(cliOutput).not.toContain(
-            `route :: ${apiName} :: nested after :: error`
-          )
-        }
-      )
+        expect(cliOutput).toContain(`route :: ${apiName} :: nested after :: ok`)
+        expect(cliOutput).not.toContain(`route :: ${apiName} :: nested after :: error`)
+      })
     })
 
     test.describe('in server actions', () => {
-      test.each(REQUEST_API_NAMES)(
-        'does not error - %s',
-        async (apiName, { browser }) => {
-          await openPage(browser, next, '/request-apis-in-promise/server-action')
+      test.each(REQUEST_API_NAMES)('does not error - %s', async (apiName, { browser }) => {
+        await openPage(browser, next, '/request-apis-in-promise/server-action')
 
-          const cliOutputIndex = (await getCliOutput()).length
-          await browser
-            .locator(`form[data-api-name="${apiName}"] button[type="submit"]`)
-            .click({ timeout: 5_000 })
+        const cliOutputIndex = (await getCliOutput()).length
+        await browser
+          .locator(`form[data-api-name="${apiName}"] button[type="submit"]`)
+          .click({ timeout: 5_000 })
 
-          let cliOutput = ''
-          await expect(async () => {
-            cliOutput = (await getCliOutput()).slice(cliOutputIndex)
-            expect(cliOutput).toContain(`action :: ${apiName} :: finished`)
-          }).toPass({ timeout: 3_000 })
+        let cliOutput = ''
+        await expect(async () => {
+          cliOutput = (await getCliOutput()).slice(cliOutputIndex)
+          expect(cliOutput).toContain(`action :: ${apiName} :: finished`)
+        }).toPass({ timeout: 3_000 })
 
-          expect(cliOutput).toContain(`action :: ${apiName} :: promise :: ok`)
-          expect(cliOutput).not.toContain(
-            `action :: ${apiName} :: promise :: error`
-          )
+        expect(cliOutput).toContain(`action :: ${apiName} :: promise :: ok`)
+        expect(cliOutput).not.toContain(`action :: ${apiName} :: promise :: error`)
 
-          expect(cliOutput).toContain(
-            `action :: ${apiName} :: nested after :: ok`
-          )
-          expect(cliOutput).not.toContain(
-            `action :: ${apiName} :: nested after :: error`
-          )
-        }
-      )
+        expect(cliOutput).toContain(`action :: ${apiName} :: nested after :: ok`)
+        expect(cliOutput).not.toContain(`action :: ${apiName} :: nested after :: error`)
+      })
     })
 
     test.describe('in renders', () => {
-      test.each(REQUEST_API_NAMES)(
-        'throws an error - %s',
-        async (apiName) => {
-          const route = `/request-apis-in-promise/render`
-          const path = `${route}?apiName=${apiName}`
+      test.each(REQUEST_API_NAMES)('throws an error - %s', async (apiName) => {
+        const route = `/request-apis-in-promise/render`
+        const path = `${route}?apiName=${apiName}`
 
-          const cliOutputIndex = (await getCliOutput()).length
+        const cliOutputIndex = (await getCliOutput()).length
 
-          await fetch(next.url + path)
+        await fetch(next.url + path)
 
-          let cliOutput = ''
-          await expect(async () => {
-            cliOutput = (await getCliOutput()).slice(cliOutputIndex)
-            expect(cliOutput).toContain(`render :: ${apiName} :: finished`)
-          }).toPass({ timeout: 3_000 })
-          const message = `Error: Route ${route} used \`${apiName}()\` inside \`after()\` while rendering.`
+        let cliOutput = ''
+        await expect(async () => {
+          cliOutput = (await getCliOutput()).slice(cliOutputIndex)
+          expect(cliOutput).toContain(`render :: ${apiName} :: finished`)
+        }).toPass({ timeout: 3_000 })
+        const message = `Error: Route ${route} used \`${apiName}()\` inside \`after()\` while rendering.`
 
-          expect(cliOutput).toContain(
-            `render :: ${apiName} :: promise :: error: ${message}`
-          )
-          expect(cliOutput).not.toContain(
-            `render :: ${apiName} :: promise :: ok`
-          )
+        expect(cliOutput).toContain(`render :: ${apiName} :: promise :: error: ${message}`)
+        expect(cliOutput).not.toContain(`render :: ${apiName} :: promise :: ok`)
 
-          expect(cliOutput).toContain(
-            `render :: ${apiName} :: nested after :: error: ${message}`
-          )
-          expect(cliOutput).not.toContain(
-            `render :: ${apiName} :: nested after :: ok`
-          )
-        }
-      )
+        expect(cliOutput).toContain(`render :: ${apiName} :: nested after :: error: ${message}`)
+        expect(cliOutput).not.toContain(`render :: ${apiName} :: nested after :: ok`)
+      })
     })
 
     test.describe('in renders after server actions', () => {
-      test.each(REQUEST_API_NAMES)(
-        'throws an error - %s',
-        async (apiName, { browser }) => {
-          const route = '/request-apis-in-promise/render-after-action'
-          const initialCliOutputIndex = (await getCliOutput()).length
-          await openPage(browser, next, route)
+      test.each(REQUEST_API_NAMES)('throws an error - %s', async (apiName, { browser }) => {
+        const route = '/request-apis-in-promise/render-after-action'
+        const initialCliOutputIndex = (await getCliOutput()).length
+        await openPage(browser, next, route)
 
-          // Sanity check: we should not be running any of the APIs now,
-          // only when a server action causes a rerender
-          expect((await getCliOutput()).slice(initialCliOutputIndex)).not.toContain(
-            `render after action :: ${apiName} :: starting`
-          )
+        // Sanity check: we should not be running any of the APIs now,
+        // only when a server action causes a rerender
+        expect((await getCliOutput()).slice(initialCliOutputIndex)).not.toContain(
+          `render after action :: ${apiName} :: starting`
+        )
 
-          const cliOutputIndex = (await getCliOutput()).length
-          await browser
-            .locator(`form[data-api-name="${apiName}"] button[type="submit"]`)
-            .click({ timeout: 5_000 })
+        const cliOutputIndex = (await getCliOutput()).length
+        await browser
+          .locator(`form[data-api-name="${apiName}"] button[type="submit"]`)
+          .click({ timeout: 5_000 })
 
-          let cliOutput = ''
-          await expect(async () => {
-            cliOutput = (await getCliOutput()).slice(cliOutputIndex)
-            expect(cliOutput).toContain(
-              `render after action :: ${apiName} :: finished`
-            )
-          }).toPass({ timeout: 3_000 })
-          const message = `Error: Route ${route} used \`${apiName}()\` inside \`after()\` while rendering.`
+        let cliOutput = ''
+        await expect(async () => {
+          cliOutput = (await getCliOutput()).slice(cliOutputIndex)
+          expect(cliOutput).toContain(`render after action :: ${apiName} :: finished`)
+        }).toPass({ timeout: 3_000 })
+        const message = `Error: Route ${route} used \`${apiName}()\` inside \`after()\` while rendering.`
 
-          expect(cliOutput).toContain(
-            `render after action :: ${apiName} :: promise :: error: ${message}`
-          )
-          expect(cliOutput).not.toContain(
-            `render after action :: ${apiName} :: promise :: ok`
-          )
+        expect(cliOutput).toContain(
+          `render after action :: ${apiName} :: promise :: error: ${message}`
+        )
+        expect(cliOutput).not.toContain(`render after action :: ${apiName} :: promise :: ok`)
 
-          expect(cliOutput).toContain(
-            `render after action :: ${apiName} :: nested after :: error: ${message}`
-          )
-          expect(cliOutput).not.toContain(
-            `render after action :: ${apiName} :: nested after :: ok`
-          )
-        }
-      )
+        expect(cliOutput).toContain(
+          `render after action :: ${apiName} :: nested after :: error: ${message}`
+        )
+        expect(cliOutput).not.toContain(`render after action :: ${apiName} :: nested after :: ok`)
+      })
     })
   })
 })

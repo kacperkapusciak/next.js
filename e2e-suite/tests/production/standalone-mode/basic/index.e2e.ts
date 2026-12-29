@@ -1,8 +1,8 @@
 // Ported from test/production/standalone-mode/basic/index.test.ts
+import { readdirSync } from 'node:fs'
 import path from 'node:path'
 import { test } from '@e2e-dev/web'
 import { expect } from 'e2e'
-import glob from 'glob'
 import { createNextApp } from '../../../../support/next-app.ts'
 import { openPage } from '../../../../support/open.ts'
 
@@ -50,16 +50,16 @@ test.describe('standalone mode - metadata routes', () => {
   })
 
   test('should not copy *.nft.json trace files into standalone output', async () => {
-    const serverTraceFiles = glob.sync('**/*.nft.json', {
-      cwd: path.join(next.testDir, '.next/server'),
-      dot: true,
-    })
+    const serverTraceFiles = findTraceFiles(path.join(next.testDir, '.next/server'))
     expect(serverTraceFiles.length).toBeGreaterThan(0)
 
-    const standaloneTraceFiles = glob.sync('**/*.nft.json', {
-      cwd: path.join(next.testDir, '.next/standalone'),
-      dot: true,
-    })
+    const standaloneTraceFiles = findTraceFiles(path.join(next.testDir, '.next/standalone'))
     expect(standaloneTraceFiles).toEqual([])
   })
 })
+
+function findTraceFiles(dir: string) {
+  return readdirSync(dir, { recursive: true, encoding: 'utf8' }).filter((file) =>
+    file.endsWith('.nft.json')
+  )
+}

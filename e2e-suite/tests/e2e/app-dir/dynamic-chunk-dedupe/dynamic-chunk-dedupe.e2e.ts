@@ -240,7 +240,7 @@ test.describe('dynamic-chunk-dedupe', () => {
             .replace(' className={styles.text}', ''),
         // `patchFile` runs its callback from the app host's messages, outside this test.
         // Bound to the test, e2e does not cancel its steps.
-        AsyncResource.bind(async () => {
+        async () => {
           await browser.locator('#on-demand-widget').first().waitFor({ timeout: 5_000 })
           await expect(async () => {
             expect(await computedCss(browser, '#on-demand-widget', 'color')).toBe('rgb(0, 0, 0)')
@@ -255,7 +255,7 @@ test.describe('dynamic-chunk-dedupe', () => {
               )
             )
           ).toEqual(styles.flatMap(() => ['body', 'body-preload']))
-        })
+        }
       )
     }
   )

@@ -35,9 +35,7 @@ for (const { title, dependencies, nextConfig } of [
     test('should render the module', async ({ browser }) => {
       await openPage(browser, next, '/')
       await expect.poll(() => verifyYellowCss(browser, 'color')).toBe('rgb(255, 255, 0)')
-      await expect
-        .poll(() => verifyYellowCss(browser, 'background-color'))
-        .toBe('rgb(0, 0, 255)')
+      await expect.poll(() => verifyYellowCss(browser, 'background-color')).toBe('rgb(0, 0, 255)')
     })
   })
 }

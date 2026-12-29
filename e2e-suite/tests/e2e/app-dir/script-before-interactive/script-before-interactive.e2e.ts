@@ -37,8 +37,8 @@ test.describe('Script component with beforeInteractive strategy CSS class render
     // Check that the script executed by looking for its side effects
     const hasExecuted = await browser.evaluate(
       () =>
-        (window as unknown as { beforeInteractiveExecuted?: boolean })
-          .beforeInteractiveExecuted === true
+        (window as unknown as { beforeInteractiveExecuted?: boolean }).beforeInteractiveExecuted ===
+        true
     )
 
     expect(hasExecuted).toBe(true)

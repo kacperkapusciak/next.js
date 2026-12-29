@@ -82,9 +82,10 @@ test.describe('Legacy Image Component basePath Tests', { skip: forceGate('!deplo
       expect(result).not.toBe(0)
     }).toPass({ timeout: 3_000 })
 
-    expect(await getImageUrls(browser)).toContain(
-      `${next.url}/docs/_next/image?url=%2Fdocs%2Ftest.jpg&w=828&q=75${dpl}`
-    )
+    // The lazy image's placeholder already has a width, so its URL can come later.
+    await expect
+      .poll(() => getImageUrls(browser), { timeout: 3_000 })
+      .toContain(`${next.url}/docs/_next/image?url=%2Fdocs%2Ftest.jpg&w=828&q=75${dpl}`)
   })
 
   test('should update the image on src change', async ({ browser }) => {

@@ -47,8 +47,7 @@ function runMetadataStreamingTests(parallelRouteMetadata: boolean) {
   test.beforeAll(() => next.start())
   test.afterAll(() => next.stop())
 
-  const render$ = async (path: string) =>
-    cheerio.load(await (await fetch(next.url + path)).text())
+  const render$ = async (path: string) => cheerio.load(await (await fetch(next.url + path)).text())
 
   // The deploy harness does not expose the emitted server bundle.
   test(
@@ -201,9 +200,7 @@ function runMetadataStreamingTests(parallelRouteMetadata: boolean) {
       timeout: 3_000,
     })
     // go to second page
-    await browser
-      .locator('[href="/parallel-routes-no-children/second"]')
-      .click({ timeout: 5_000 })
+    await browser.locator('[href="/parallel-routes-no-children/second"]').click({ timeout: 5_000 })
     // wait for navigation to finish
     await browser.locator('#bar-page').waitFor({ timeout: 5_000 })
     await expect(browser.locator('#bar-page')).toHaveText('test-page @bar - 2', { timeout: 3_000 })

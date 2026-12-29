@@ -57,26 +57,38 @@ test.describe('i18n-ignore-redirect-source-locale with basepath', () => {
   test.beforeAll(() => next.start())
   test.afterAll(() => next.stop())
 
-  test.each(locales)('get redirected to the new page, from: %s to: sv', async (locale, { browser }) => {
-    await openPage(browser, next, `/basepath/${locale}/to-sv`)
-    await expect(browser.locator('#current-locale')).toHaveText('sv', { timeout: 3_000 })
-  })
+  test.each(locales)(
+    'get redirected to the new page, from: %s to: sv',
+    async (locale, { browser }) => {
+      await openPage(browser, next, `/basepath/${locale}/to-sv`)
+      await expect(browser.locator('#current-locale')).toHaveText('sv', { timeout: 3_000 })
+    }
+  )
 
-  test.each(locales)('get redirected to the new page, from: %s to: en', async (locale, { browser }) => {
-    await openPage(browser, next, `/basepath/${locale}/to-en`)
-    await expect(browser.locator('#current-locale')).toHaveText('en', { timeout: 3_000 })
-  })
+  test.each(locales)(
+    'get redirected to the new page, from: %s to: en',
+    async (locale, { browser }) => {
+      await openPage(browser, next, `/basepath/${locale}/to-en`)
+      await expect(browser.locator('#current-locale')).toHaveText('en', { timeout: 3_000 })
+    }
+  )
 
-  test.each(locales)('get redirected to the new page, from: %s to: /', async (locale, { browser }) => {
-    await openPage(browser, next, `/basepath/${locale}/to-slash`)
-    await expect(browser.locator('#current-locale')).toHaveText('en', { timeout: 3_000 })
-  })
+  test.each(locales)(
+    'get redirected to the new page, from: %s to: /',
+    async (locale, { browser }) => {
+      await openPage(browser, next, `/basepath/${locale}/to-slash`)
+      await expect(browser.locator('#current-locale')).toHaveText('en', { timeout: 3_000 })
+    }
+  )
 
-  test.each(locales)('get redirected to the new page, from and to: %s', async (locale, { browser }) => {
-    await openPage(browser, next, `/basepath/${locale}/to-same`)
-    await expect(browser.locator('#current-locale')).toHaveText(
-      locale === '' ? 'en' : locale.slice(1),
-      { timeout: 3_000 }
-    )
-  })
+  test.each(locales)(
+    'get redirected to the new page, from and to: %s',
+    async (locale, { browser }) => {
+      await openPage(browser, next, `/basepath/${locale}/to-same`)
+      await expect(browser.locator('#current-locale')).toHaveText(
+        locale === '' ? 'en' : locale.slice(1),
+        { timeout: 3_000 }
+      )
+    }
+  )
 })

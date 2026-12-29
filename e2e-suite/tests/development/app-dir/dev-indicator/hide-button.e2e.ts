@@ -1,4 +1,5 @@
 // Ported from test/development/app-dir/dev-indicator/hide-button.test.ts
+// Sandbox: fresh
 import { setTimeout as waitFor } from 'node:timers/promises'
 import { test, type Browser } from '@e2e-dev/web'
 import { expect } from 'e2e'

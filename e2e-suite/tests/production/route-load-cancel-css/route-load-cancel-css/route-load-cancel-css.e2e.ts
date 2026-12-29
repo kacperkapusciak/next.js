@@ -6,7 +6,8 @@ import { openPage } from '../../../../support/open.ts'
 
 test.describe('route cancel via CSS', () => {
   const next = createNextApp({
-    source: 'test/production/route-load-cancel-css/route-load-cancel-css/route-load-cancel-css.test.ts',
+    source:
+      'test/production/route-load-cancel-css/route-load-cancel-css/route-load-cancel-css.test.ts',
   })
   test.beforeAll(() => next.start())
   test.afterAll(() => next.stop())

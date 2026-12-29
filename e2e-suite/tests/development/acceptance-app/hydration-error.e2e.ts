@@ -19,16 +19,18 @@ test.describe('Error overlay for hydration errors in App router', () => {
       pushErrorAsConsoleLog: true,
     })
 
-    const logs = await browserLogs(browser)
-    expect(logs).toEqual(
-      expect.arrayContaining([
-        {
-          // TODO: Should probably link to https://nextjs.org/docs/messages/react-hydration-error instead.
-          message: expect.stringContaining('https://react.dev/link/hydration-mismatch'),
-          source: 'error',
-        },
-      ])
-    )
+    // React reports the error just after the page counts as hydrated.
+    await expect
+      .poll(() => browserLogs(browser), { timeout: 3000 })
+      .toEqual(
+        expect.arrayContaining([
+          {
+            // TODO: Should probably link to https://nextjs.org/docs/messages/react-hydration-error instead.
+            message: expect.stringContaining('https://react.dev/link/hydration-mismatch'),
+            source: 'error',
+          },
+        ])
+      )
   })
 
   test('should show correct hydration error when client and server render different text', async ({

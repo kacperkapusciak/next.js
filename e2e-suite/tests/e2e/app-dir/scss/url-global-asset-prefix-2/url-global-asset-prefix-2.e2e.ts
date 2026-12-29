@@ -24,7 +24,8 @@ test.describe(
     ]) {
       test.describe(`CSS URL via \`file-loader\` and asset prefix (2) (${title})`, () => {
         const next = createNextApp({
-          source: 'test/e2e/app-dir/scss/url-global-asset-prefix-2/url-global-asset-prefix-2.test.ts',
+          source:
+            'test/e2e/app-dir/scss/url-global-asset-prefix-2/url-global-asset-prefix-2.test.ts',
           setup: { dependencies, nextConfig },
         })
         test.beforeAll(() => next.start())

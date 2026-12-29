@@ -120,7 +120,7 @@ test.describe('ppr-shared-runtime-csp-nonce', { skip: forceGate('!dev && turbopa
     await openPage(browser, next, '/', { recordLogs: true })
 
     await expectCounterWorks(browser)
-    const dynamic = browser.locator('#dynamic')
+    const dynamic = browser.locator('#dynamic').first()
     await dynamic.waitFor({ timeout: 5_000 })
     await expect(dynamic).toHaveText('dynamic')
 

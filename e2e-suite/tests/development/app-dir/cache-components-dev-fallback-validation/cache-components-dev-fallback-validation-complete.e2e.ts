@@ -11,7 +11,8 @@ const { getDevCliValidationOutput } = await loadRepoHelper<
 
 test.describe('Cache Components Fallback Validation', () => {
   const next = createNextApp({
-    source: 'test/development/app-dir/cache-components-dev-fallback-validation/cache-components-dev-fallback-validation-complete.test.ts',
+    source:
+      'test/development/app-dir/cache-components-dev-fallback-validation/cache-components-dev-fallback-validation-complete.test.ts',
     setup: { env: { NEXT_TEST_LOG_VALIDATION: '1' } },
   })
   test.beforeAll(() => next.start())
@@ -38,7 +39,9 @@ test.describe('Cache Components Fallback Validation', () => {
     await openPage(browser, next, '/complete/novel/wrapped/novel', { waitHydration: false })
     await expectNoValidationErrors(browser)
 
-    await openPage(browser, next, '/complete/prerendered/unwrapped/prerendered', { waitHydration: false })
+    await openPage(browser, next, '/complete/prerendered/unwrapped/prerendered', {
+      waitHydration: false,
+    })
     await expectNoValidationErrors(browser)
 
     await openPage(browser, next, '/complete/prerendered/unwrapped/novel', { waitHydration: false })

@@ -108,8 +108,6 @@ test.describe('Client navigation scroll', () => {
     expect(scrollPosition).toBeGreaterThan(3000)
 
     await browser.locator('#increaseWithScroll').click()
-    await expect
-      .poll(() => browser.evaluate(() => window.pageYOffset), { timeout: 30_000 })
-      .toBe(0)
+    await expect.poll(() => browser.evaluate(() => window.pageYOffset), { timeout: 30_000 }).toBe(0)
   })
 })

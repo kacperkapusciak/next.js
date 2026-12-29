@@ -66,16 +66,16 @@ test.describe(
     test('Should allow an image with a static src to omit height and width', async ({
       browser,
     }) => {
-      await browser.locator('#basic-static').waitFor({ timeout: 5_000 })
-      await browser.locator('#blur-png').waitFor({ timeout: 5_000 })
-      await browser.locator('#blur-webp').waitFor({ timeout: 5_000 })
-      await browser.locator('#blur-avif').waitFor({ timeout: 5_000 })
-      await browser.locator('#blur-jpg').waitFor({ timeout: 5_000 })
-      await browser.locator('#static-svg').waitFor({ timeout: 5_000 })
-      await browser.locator('#static-gif').waitFor({ timeout: 5_000 })
-      await browser.locator('#static-bmp').waitFor({ timeout: 5_000 })
-      await browser.locator('#static-ico').waitFor({ timeout: 5_000 })
-      await browser.locator('#static-unoptimized').waitFor({ timeout: 5_000 })
+      await browser.locator('#basic-static').first().waitFor({ timeout: 5_000 })
+      await browser.locator('#blur-png').first().waitFor({ timeout: 5_000 })
+      await browser.locator('#blur-webp').first().waitFor({ timeout: 5_000 })
+      await browser.locator('#blur-avif').first().waitFor({ timeout: 5_000 })
+      await browser.locator('#blur-jpg').first().waitFor({ timeout: 5_000 })
+      await browser.locator('#static-svg').first().waitFor({ timeout: 5_000 })
+      await browser.locator('#static-gif').first().waitFor({ timeout: 5_000 })
+      await browser.locator('#static-bmp').first().waitFor({ timeout: 5_000 })
+      await browser.locator('#static-ico').first().waitFor({ timeout: 5_000 })
+      await browser.locator('#static-unoptimized').first().waitFor({ timeout: 5_000 })
     })
 
     test('Should use immutable cache-control header for static import', async ({ browser }) => {

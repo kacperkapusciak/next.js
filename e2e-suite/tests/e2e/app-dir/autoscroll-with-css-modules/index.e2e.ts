@@ -17,10 +17,7 @@ test.describe('router autoscrolling on navigation with css modules', () => {
   const getLeftScroll = (browser: Browser) =>
     browser.evaluate(() => document.documentElement.scrollLeft)
 
-  const waitForScrollToComplete = async (
-    browser: Browser,
-    options: { x: number; y: number }
-  ) => {
+  const waitForScrollToComplete = async (browser: Browser, options: { x: number; y: number }) => {
     await expect
       .poll(
         async () => ({

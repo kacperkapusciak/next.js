@@ -6,8 +6,7 @@ import { openPage } from '../../../support/open.ts'
 
 test.describe('rewrites destination query', () => {
   const next = createNextApp({
-    source:
-      'test/e2e/rewrites-destination-query-array/rewrites-destination-query-array.test.ts',
+    source: 'test/e2e/rewrites-destination-query-array/rewrites-destination-query-array.test.ts',
   })
   test.beforeAll(() => next.start())
   test.afterAll(() => next.stop())

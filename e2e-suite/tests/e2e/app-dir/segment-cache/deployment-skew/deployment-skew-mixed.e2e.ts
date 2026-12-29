@@ -1,6 +1,9 @@
 // Ported from test/e2e/app-dir/segment-cache/deployment-skew/deployment-skew-mixed.test.ts
+import { spawnSync } from 'node:child_process'
+import { promisify } from 'node:util'
 import { test } from '@e2e-dev/web'
 import { expect } from 'e2e'
+import treeKill from 'tree-kill'
 // @ts-expect-error The fixture's script has no types.
 import * as servers from '../../../../../../test/e2e/app-dir/segment-cache/deployment-skew/servers.mjs'
 import { forceGate } from '../../../../../support/gate.ts'
@@ -31,6 +34,7 @@ test.describe('segment cache (deployment skew)', { skip: forceGate('start') }, (
 
   let cleanup: () => Promise<void>
   let port: number
+  let nextPorts: number[] = []
 
   test.describe('with a redirect target without NEXT_DEPLOYMENT_ID', () => {
     test.beforeAll(async () => {
@@ -38,10 +42,21 @@ test.describe('segment cache (deployment skew)', { skip: forceGate('start') }, (
       const proxyPort = (port = await findPort())
       const nextPort1 = await findPort()
       const nextPort2 = await findPort()
+      nextPorts = [nextPort1, nextPort2]
       cleanup = await servers.start(proxyPort, nextPort1, nextPort2, 'MIXED', next.testDir)
     })
 
     test.afterAll(async () => {
+      // The script's cleanup only signals the `pnpm` wrapper, which can leave its
+      // server running. A server left behind keeps the runner's stderr open.
+      for (const nextPort of nextPorts) {
+        const { stdout } = spawnSync('pgrep', ['-f', `next start -p ${nextPort} `], {
+          encoding: 'utf8',
+        })
+        for (const pid of stdout.split('\n').filter(Boolean)) {
+          await promisify<number, string>(treeKill)(Number(pid), 'SIGTERM').catch(() => {})
+        }
+      }
       await cleanup()
     })
 

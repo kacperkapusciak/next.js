@@ -6,7 +6,8 @@ import { openPage } from '../../../../support/open.ts'
 
 test.describe('parallel-routes-and-interception-nested-dynamic-routes', () => {
   const next = createNextApp({
-    source: 'test/e2e/app-dir/parallel-routes-and-interception-nested-dynamic-routes/parallel-routes-and-interception-nested-dynamic-routes.test.ts',
+    source:
+      'test/e2e/app-dir/parallel-routes-and-interception-nested-dynamic-routes/parallel-routes-and-interception-nested-dynamic-routes.test.ts',
   })
   test.beforeAll(() => next.start())
   test.afterAll(() => next.stop())

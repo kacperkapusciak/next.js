@@ -358,19 +358,19 @@ test.describe('interception-dynamic-segment', () => {
           await navigate(browser, '/test-nested')
         })
 
-        await browser.locator('#modal').waitFor({ timeout: 5_000 })
+        await browser.locator('#modal').first().waitFor({ timeout: 5_000 })
         await expect(async () => {
           // Modal should show intercepted content
-          const modalContent = await browser.locator('#modal').textContent()
+          const modalContent = await browser.locator('#modal').first().textContent()
           expect(modalContent).toContain('Intercepted test-nested sidebar')
           expect(modalContent).toContain('Intercepted panel default')
         }).toPass({ timeout: 3_000 })
         expect(await browser.locator('#unexpected-children-slot').isVisible()).toBe(false)
 
-        await browser.locator('#children').waitFor({ timeout: 5_000 })
+        await browser.locator('#children').first().waitFor({ timeout: 5_000 })
         await expect(async () => {
           // Children slot should still show original page (/)
-          const childrenContent = await browser.locator('#children').textContent()
+          const childrenContent = await browser.locator('#children').first().textContent()
           expect(childrenContent).toContain('CHILDREN SLOT')
           expect(await browser.locator('#retained-counter').textContent()).toBe('Retained count: 1')
         }).toPass({ timeout: 3_000 })
@@ -417,9 +417,9 @@ test.describe('interception-dynamic-segment', () => {
           await navigate(browser, '/explicit-layout/deeper')
         })
 
-        await browser.locator('#modal').waitFor({ timeout: 5_000 })
+        await browser.locator('#modal').first().waitFor({ timeout: 5_000 })
         await expect(async () => {
-          const modalContent = await browser.locator('#modal').textContent()
+          const modalContent = await browser.locator('#modal').first().textContent()
           expect(modalContent).toContain('Explicit layout')
           expect(modalContent).toContain('Deeper page under explicit layout')
         }).toPass({ timeout: 3_000 })

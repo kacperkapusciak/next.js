@@ -17,8 +17,7 @@ test.describe('webpack-loader-misc', () => {
   test.beforeAll(() => next.start())
   test.afterAll(() => next.stop())
 
-  const render$ = async (path: string) =>
-    cheerio.load(await (await fetch(next.url + path)).text())
+  const render$ = async (path: string) => cheerio.load(await (await fetch(next.url + path)).text())
 
   test('exposes the server compilation target and mode to loaders', async () => {
     const $ = await render$('/')

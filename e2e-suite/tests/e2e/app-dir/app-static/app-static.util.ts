@@ -11,6 +11,11 @@ import {
   type NextApp,
 } from '../../../../support/next-app.ts'
 import { openPage } from '../../../../support/open.ts'
+import { loadRepoHelper } from '../../../../support/overlay.ts'
+
+const { retry } = await loadRepoHelper<typeof import('../../../../../test/lib/next-test-utils.ts')>(
+  'test/lib/next-test-utils.ts'
+)
 
 // Ports the source folder's `app-static-test-utils.ts`.
 
@@ -637,36 +642,40 @@ export function registerFetchCacheTests({
     )
     expect(clearCacheResponse.status).toBe(200)
 
-    await expect(async () => {
-      const res = await fetch(next.url + '/variable-revalidate/post-method-iterable')
-      expect(res.status).toBe(200)
-      const html = await res.text()
-      const $ = cheerio.load(html)
+    // Not `toPass`, which cuts off a try that outlasts its 500 ms: `retry()` lets it finish.
+    await retry(
+      async () => {
+        const res = await fetch(next.url + '/variable-revalidate/post-method-iterable')
+        expect(res.status).toBe(200)
+        const html = await res.text()
+        const $ = cheerio.load(html)
 
-      const dataEmptyBody1 = $('#data-empty-body1').text()
-      const dataEmptyBody2 = $('#data-empty-body2').text()
-      const dataEmptyBody3 = $('#data-empty-body3').text()
-      const dataIterableBody1 = $('#data-iterable-body1').text()
-      const dataIterableBody2 = $('#data-iterable-body2').text()
+        const dataEmptyBody1 = $('#data-empty-body1').text()
+        const dataEmptyBody2 = $('#data-empty-body2').text()
+        const dataEmptyBody3 = $('#data-empty-body3').text()
+        const dataIterableBody1 = $('#data-iterable-body1').text()
+        const dataIterableBody2 = $('#data-iterable-body2').text()
 
-      expect(dataEmptyBody1).not.toBe(dataEmptyBody2)
-      expect(dataEmptyBody1).not.toBe(dataEmptyBody3)
-      expect(dataEmptyBody2).not.toBe(dataEmptyBody3)
+        expect(dataEmptyBody1).not.toBe(dataEmptyBody2)
+        expect(dataEmptyBody1).not.toBe(dataEmptyBody3)
+        expect(dataEmptyBody2).not.toBe(dataEmptyBody3)
 
-      expect(dataIterableBody1).not.toBe(dataIterableBody2)
+        expect(dataIterableBody1).not.toBe(dataIterableBody2)
 
-      const res2 = await fetch(next.url + '/variable-revalidate/post-method-iterable')
-      expect(res2.status).toBe(200)
-      const html2 = await res2.text()
-      const $2 = cheerio.load(html2)
+        const res2 = await fetch(next.url + '/variable-revalidate/post-method-iterable')
+        expect(res2.status).toBe(200)
+        const html2 = await res2.text()
+        const $2 = cheerio.load(html2)
 
-      expect($2('#data-empty-body1').text()).toBe(dataEmptyBody1)
-      expect($2('#data-empty-body2').text()).toBe(dataEmptyBody2)
-      expect($2('#data-empty-body3').text()).toBe(dataEmptyBody3)
-      expect($2('#data-iterable-body1').text()).toBe(dataIterableBody1)
-      expect($2('#data-iterable-body2').text()).toBe(dataIterableBody2)
-      // TODO: Unreliable on Vercel
-    }).toPass({ timeout: isNextDeploy ? 3000 : 500, intervals: [500] })
+        expect($2('#data-empty-body1').text()).toBe(dataEmptyBody1)
+        expect($2('#data-empty-body2').text()).toBe(dataEmptyBody2)
+        expect($2('#data-empty-body3').text()).toBe(dataEmptyBody3)
+        expect($2('#data-iterable-body1').text()).toBe(dataIterableBody1)
+        expect($2('#data-iterable-body2').text()).toBe(dataIterableBody2)
+        // TODO: Unreliable on Vercel
+      },
+      isNextDeploy ? 3000 : 500
+    )
   })
 
   test('should cache correctly with post method and revalidate edge', async () => {

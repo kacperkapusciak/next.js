@@ -9,7 +9,8 @@ const check = { timeout: 30_000 }
 
 test.describe('interception-middleware-rewrite', () => {
   const next = createNextApp({
-    source: 'test/e2e/app-dir/interception-middleware-rewrite/interception-middleware-rewrite.test.ts',
+    source:
+      'test/e2e/app-dir/interception-middleware-rewrite/interception-middleware-rewrite.test.ts',
   })
   test.beforeAll(() => next.start())
   test.afterAll(() => next.stop())

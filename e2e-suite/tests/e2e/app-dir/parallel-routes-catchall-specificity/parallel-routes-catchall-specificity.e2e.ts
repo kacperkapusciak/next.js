@@ -6,7 +6,8 @@ import { openPage } from '../../../../support/open.ts'
 
 test.describe('parallel-routes-catchall-specificity', () => {
   const next = createNextApp({
-    source: 'test/e2e/app-dir/parallel-routes-catchall-specificity/parallel-routes-catchall-specificity.test.ts',
+    source:
+      'test/e2e/app-dir/parallel-routes-catchall-specificity/parallel-routes-catchall-specificity.test.ts',
   })
   test.beforeAll(() => next.start())
   test.afterAll(() => next.stop())

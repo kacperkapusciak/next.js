@@ -10,7 +10,8 @@ const srcset =
 
 test.describe('Image Component No IntersectionObserver test', () => {
   const next = createNextApp({
-    source: 'test/production/next-image-legacy/no-intersection-observer-fallback/no-intersection-observer-fallback.test.ts',
+    source:
+      'test/production/next-image-legacy/no-intersection-observer-fallback/no-intersection-observer-fallback.test.ts',
   })
   test.beforeAll(() => next.start())
   test.afterAll(() => next.stop())

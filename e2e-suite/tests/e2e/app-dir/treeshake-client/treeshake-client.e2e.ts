@@ -14,9 +14,7 @@ test.describe('treeshake-client', () => {
   test.beforeAll(() => next.start())
   test.afterAll(() => next.stop())
 
-  test('builds a client re-export of a side-effect-free external barrel', async ({
-    browser,
-  }) => {
+  test('builds a client re-export of a side-effect-free external barrel', async ({ browser }) => {
     await openPage(browser, next, '/')
     await expect(browser.locator('#motion')).toHaveText('k')
   })

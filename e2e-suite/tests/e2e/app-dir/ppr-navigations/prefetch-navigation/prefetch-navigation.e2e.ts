@@ -60,12 +60,12 @@ test.describe('prefetch-navigation', () => {
     // Confirm the initial slug params are correct & present
     const params = browser.locator('#params').first()
     await expect(params).toHaveText('Params: {"slug":["1"]}')
-    await browser.locator('#dynamic-page-1').waitFor({ timeout: 10_000 })
+    await browser.locator('#dynamic-page-1').first().waitFor({ timeout: 10_000 })
 
     await waitForIdleNetwork()
 
     // Navigate to the other page
-    await browser.locator('a[href="/catch-all/2"]').click()
+    await browser.locator('a[href="/catch-all/2"]').first().click()
     await browser.locator('#dynamic-page-2').waitFor({ timeout: 10_000 })
 
     // In `beforePageLoad`, we've stalled the RSC request for this page.
@@ -78,8 +78,8 @@ test.describe('prefetch-navigation', () => {
     // Now go back to the first page to make sure that the server seeded
     // prefetch cache entry behaves the same as one that is retrieved
     // from the client prefetch.
-    await browser.locator('a[href="/catch-all/1"]').click()
-    await browser.locator('#dynamic-page-1').waitFor({ timeout: 10_000 })
+    await browser.locator('a[href="/catch-all/1"]').first().click()
+    await browser.locator('#dynamic-page-1').first().waitFor({ timeout: 10_000 })
 
     await expect(params).toHaveText('Params: {"slug":["1"]}')
   })

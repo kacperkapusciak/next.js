@@ -20,7 +20,9 @@ test.describe('app-dir - async-client-component', () => {
     // which is a Next.js Component.
     // Ideally, it would be issued from the async Component instead but that's
     // harder to implement.
-    await expectCollapsedRedbox(browser, `
+    await expectCollapsedRedbox(
+      browser,
+      `
      [
        {
          "description": "<Page> is an async Client Component. Only Server Components can be async at the moment. This error is often caused by accidentally adding \`'use client'\` to a module that was originally written for the server.",
@@ -37,7 +39,8 @@ test.describe('app-dir - async-client-component', () => {
          "stack": [],
        },
      ]
-    `)
+    `
+    )
   })
 
   test('app router server component async module', async ({ browser }) => {

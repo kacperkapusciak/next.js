@@ -6,8 +6,7 @@ import { openPage } from '../../../../support/open.ts'
 
 test.describe('Image Loader Config with Edge Runtime', () => {
   const next = createNextApp({
-    source:
-      'test/e2e/next-image-new/loader-config-edge-runtime/loader-config-edge-runtime.test.ts',
+    source: 'test/e2e/next-image-new/loader-config-edge-runtime/loader-config-edge-runtime.test.ts',
   })
   test.beforeAll(() => next.start())
   test.afterAll(() => next.stop())

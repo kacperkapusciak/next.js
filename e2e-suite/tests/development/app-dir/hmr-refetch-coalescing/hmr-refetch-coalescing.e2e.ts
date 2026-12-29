@@ -45,9 +45,7 @@ test.describe('hmr-refetch-coalescing', () => {
     const heading = browser.locator('h1').first()
     await expect(heading).toHaveText('a: rev-0')
 
-    await next.patchFile('app/shared/banner.js', (content) =>
-      content!.replace(/rev-\d+/, 'rev-1')
-    )
+    await next.patchFile('app/shared/banner.js', (content) => content!.replace(/rev-\d+/, 'rev-1'))
 
     await expect(heading).toHaveText('a: rev-1', { timeout: 3_000 })
     // Let any trailing (redundant) refetches land before counting.
@@ -60,9 +58,7 @@ test.describe('hmr-refetch-coalescing', () => {
     expect(refetches.count).toBe(1)
 
     // A second edit announces again.
-    await next.patchFile('app/shared/banner.js', (content) =>
-      content!.replace(/rev-\d+/, 'rev-2')
-    )
+    await next.patchFile('app/shared/banner.js', (content) => content!.replace(/rev-\d+/, 'rev-2'))
 
     await expect(heading).toHaveText('a: rev-2', { timeout: 3_000 })
     await waitFor(2000)

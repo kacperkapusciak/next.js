@@ -7,7 +7,8 @@ import { openPage } from '../../../../support/open.ts'
 
 test.describe('app-dir - reexport-client-component-metadata', () => {
   const next = createNextApp({
-    source: 'test/e2e/app-dir/reexport-client-component-metadata/reexport-client-component-metadata.test.ts',
+    source:
+      'test/e2e/app-dir/reexport-client-component-metadata/reexport-client-component-metadata.test.ts',
   })
   test.beforeAll(() => next.start())
   test.afterAll(() => next.stop())

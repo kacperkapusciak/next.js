@@ -48,9 +48,7 @@ test.describe('basePath + trailingSlash', () => {
     expect(await browser.evaluate('window.location.search')).toBe('?query=true')
   })
 
-  test('should correctly replace state when same asPath but different url', async ({
-    browser,
-  }) => {
+  test('should correctly replace state when same asPath but different url', async ({ browser }) => {
     await openPage(browser, next, `${basePath}/`)
     await browser.locator('#hello-link').click()
     await browser.locator('#something-else-link').waitFor({ timeout: 10_000 })

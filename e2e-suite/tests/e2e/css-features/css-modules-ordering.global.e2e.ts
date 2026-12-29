@@ -1,5 +1,4 @@
 // Ported from test/e2e/css-features/css-modules-ordering.global.test.ts
-import { AsyncResource } from 'node:async_hooks'
 import { test } from '@e2e-dev/web'
 import cheerio from 'cheerio'
 import { expect } from 'e2e'
@@ -60,16 +59,14 @@ test.describe('Ordering with Global CSS and Modules', () => {
           await next.patchFile(
             'pages/index.module.css',
             (c) => (c ?? '').replace('color: yellow;', 'color: rgb(1, 1, 1);'),
-            // `patchFile` calls back from the host's message handler. The browser
-            // only works in this test's own async context.
-            AsyncResource.bind(async () => {
+            async () => {
               await expect
                 .poll(() => computedCss(browser, '#yellowText', 'color'), { timeout: 3_000 })
                 .toBe('rgb(1, 1, 1)')
               await expect
                 .poll(() => computedCss(browser, '#blueText', 'color'), { timeout: 3_000 })
                 .toBe('rgb(0, 0, 255)')
-            })
+            }
           )
         }
       )

@@ -83,9 +83,7 @@ test.describe(
       const heading = browser.locator('h2')
       await act(
         async () => {
-          await browser
-            .locator('a[href="/dynamic-metadata/partial"]')
-            .click({ timeout: 5_000 })
+          await browser.locator('a[href="/dynamic-metadata/partial"]').click({ timeout: 5_000 })
           await heading.waitFor({ timeout: 5_000 })
           await expect(heading).toHaveText('Suspenseful Layout')
         },

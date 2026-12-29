@@ -25,10 +25,13 @@ test.describe(
       }
 
       expect(redbox.description).toBe('Failed to compile')
-      await expectInlineSnapshot(redbox.source, `
+      await expectInlineSnapshot(
+        redbox.source,
+        `
         "./node_modules/foo-browser-import-binary/binary.node
         Error: Node.js binary module ./node_modules/foo-browser-import-binary/binary.node is not supported in the browser. Please only use the module on server side"
-      `)
+      `
+      )
     })
   }
 )

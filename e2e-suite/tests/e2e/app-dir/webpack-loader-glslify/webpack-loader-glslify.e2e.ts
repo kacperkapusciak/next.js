@@ -32,8 +32,7 @@ test.describe('webpack-loader-glslify', () => {
   test.beforeAll(() => next.start())
   test.afterAll(() => next.stop())
 
-  const render$ = async (path: string) =>
-    cheerio.load(await (await fetch(next.url + path)).text())
+  const render$ = async (path: string) => cheerio.load(await (await fetch(next.url + path)).text())
 
   test('keeps shader and stylesheet results separate when reusing a loader worker', async ({
     browser,

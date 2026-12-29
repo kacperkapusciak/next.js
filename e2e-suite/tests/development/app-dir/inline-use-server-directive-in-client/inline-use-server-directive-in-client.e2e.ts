@@ -13,7 +13,9 @@ test.describe('inline-use-server-directive-in-client', () => {
   test.beforeAll(() => next.start())
   test.afterAll(() => next.stop())
 
-  test('reports the inline "use server" error instead of a bogus "use client" placement error', async ({ browser }) => {
+  test('reports the inline "use server" error instead of a bogus "use client" placement error', async ({
+    browser,
+  }) => {
     await openPage(browser, next, '/')
 
     await overlay(browser).waitForRedbox()

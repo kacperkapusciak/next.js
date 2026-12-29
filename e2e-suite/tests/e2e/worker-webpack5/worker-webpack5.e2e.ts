@@ -8,9 +8,7 @@ import { openPage } from '../../../support/open.ts'
 test.describe(
   'Web Workers with webpack 5',
   {
-    skip: process.env.IS_TURBOPACK_TEST
-      ? 'Webpack-specific test, not needed for Turbopack'
-      : false,
+    skip: process.env.IS_TURBOPACK_TEST ? 'Webpack-specific test, not needed for Turbopack' : false,
   },
   () => {
     const next = createNextApp({

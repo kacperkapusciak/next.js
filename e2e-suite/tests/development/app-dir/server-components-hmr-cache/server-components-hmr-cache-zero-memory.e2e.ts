@@ -1,5 +1,4 @@
 // Ported from test/development/app-dir/server-components-hmr-cache/server-components-hmr-cache-zero-memory.test.ts
-import { AsyncResource } from 'node:async_hooks'
 import { test } from '@e2e-dev/web'
 import { expect } from 'e2e'
 import { createNextApp } from '../../../../support/next-app.ts'
@@ -45,13 +44,13 @@ test.describe('server-components-hmr-cache', () => {
           await next.patchFile(
             'components/shared-page.tsx',
             (content) => content!.replace('foo', 'bar'),
-            AsyncResource.bind(async () => {
+            async () => {
               await expectText(browser, '#content', 'bar', 5000)
 
               // Verify the warning does not appear
               const newOutput = (await next.get<string>('cliOutput')).slice(initialOutputLength)
               expect(newOutput).not.toContain('Single item size exceeds maxSize')
-            })
+            }
           )
         })
 
@@ -64,13 +63,13 @@ test.describe('server-components-hmr-cache', () => {
           await next.patchFile(
             'components/shared-page.tsx',
             (content) => content!.replace('foo', 'bar'),
-            AsyncResource.bind(async () => {
+            async () => {
               await expectText(browser, '#content', 'bar', 5000)
 
               // HMR cache should still work even with cacheMaxMemorySize: 0
               const valueAfterPatch = await elementText(browser, '#value')
               expect(valueBeforePatch).toEqual(valueAfterPatch)
-            })
+            }
           )
         })
       })

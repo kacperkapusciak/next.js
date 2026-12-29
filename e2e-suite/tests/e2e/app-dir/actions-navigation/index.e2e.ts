@@ -27,9 +27,7 @@ test.describe('app-dir action handling', () => {
 
     await expect(async () => {
       expect(await form.textContent()).not.toContain('Loading...')
-      expect(await browser.locator('#result').textContent()).toContain(
-        'RESULT FROM SERVER ACTION'
-      )
+      expect(await browser.locator('#result').textContent()).toContain('RESULT FROM SERVER ACTION')
     }).toPass({ timeout: 10_000 })
   })
 

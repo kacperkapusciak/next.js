@@ -42,7 +42,9 @@ test.describe('metadata-files-static-output-parallel-route', { skip }, () => {
   test('should have correct link tags for parallel slot page', async ({ browser }) => {
     await openPage(browser, next, '/parallel')
 
-    await expectInlineSnapshot(await getCommonMetadataHeadTags(browser), `
+    await expectInlineSnapshot(
+      await getCommonMetadataHeadTags(browser),
+      `
      {
        "links": [
          {
@@ -98,38 +100,29 @@ test.describe('metadata-files-static-output-parallel-route', { skip }, () => {
          },
        ],
      }
-    `)
+    `
+    )
   })
 
   test('should serve static files when requested to its route for parallel slot page', async () => {
-    const [
-      appleIconRes,
-      iconRes,
-      opengraphImageRes,
-      twitterImageRes,
-      sitemapRes,
-    ] = await Promise.all([
-      fetch(next.url + '/parallel/apple-icon-kzjltp.png'),
-      fetch(next.url + '/parallel/icon-kzjltp.png'),
-      fetch(next.url + '/parallel/opengraph-image-kzjltp.png'),
-      fetch(next.url + '/parallel/twitter-image-kzjltp.png'),
-      fetch(next.url + '/parallel/sitemap.xml'),
-    ])
+    const [appleIconRes, iconRes, opengraphImageRes, twitterImageRes, sitemapRes] =
+      await Promise.all([
+        fetch(next.url + '/parallel/apple-icon-kzjltp.png'),
+        fetch(next.url + '/parallel/icon-kzjltp.png'),
+        fetch(next.url + '/parallel/opengraph-image-kzjltp.png'),
+        fetch(next.url + '/parallel/twitter-image-kzjltp.png'),
+        fetch(next.url + '/parallel/sitemap.xml'),
+      ])
 
     // Compare response content with actual files
-    const [
-      actualAppleIcon,
-      actualIcon,
-      actualOpengraphImage,
-      actualTwitterImage,
-      actualSitemap,
-    ] = await Promise.all([
-      readFixtureBuffer('app/parallel/@parallel/apple-icon.png'),
-      readFixtureBuffer('app/parallel/@parallel/icon.png'),
-      readFixtureBuffer('app/parallel/@parallel/opengraph-image.png'),
-      readFixtureBuffer('app/parallel/@parallel/twitter-image.png'),
-      readFixtureText('app/parallel/@parallel/sitemap.xml'),
-    ])
+    const [actualAppleIcon, actualIcon, actualOpengraphImage, actualTwitterImage, actualSitemap] =
+      await Promise.all([
+        readFixtureBuffer('app/parallel/@parallel/apple-icon.png'),
+        readFixtureBuffer('app/parallel/@parallel/icon.png'),
+        readFixtureBuffer('app/parallel/@parallel/opengraph-image.png'),
+        readFixtureBuffer('app/parallel/@parallel/twitter-image.png'),
+        readFixtureText('app/parallel/@parallel/sitemap.xml'),
+      ])
 
     expect({
       appleIcon: await compareBody(appleIconRes, actualAppleIcon),

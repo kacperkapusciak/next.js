@@ -12,9 +12,10 @@ const { findPort } = await loadRepoHelper<
 const { createTestDataServer } = await loadRepoHelper<
   typeof import('../../../../../../test/lib/test-data-service/writer.ts')
 >('test/lib/test-data-service/writer.ts')
-const { createTestLog } = await loadRepoHelper<
-  typeof import('../../../../../../test/lib/test-log.ts')
->('test/lib/test-log.ts')
+const { createTestLog } =
+  await loadRepoHelper<typeof import('../../../../../../test/lib/test-log.ts')>(
+    'test/lib/test-log.ts'
+  )
 
 const isNextDeploy = process.env.NEXT_TEST_MODE === 'deploy'
 
@@ -116,7 +117,7 @@ test.describe('stale-prefetch-entry', () => {
 
     // The static UI appears immediately because it was prerendered at
     // build time.
-    const staticContainer = browser.locator('#static')
+    const staticContainer = browser.locator('#static').first()
     await staticContainer.waitFor({ timeout: 5_000 })
     await expect(staticContainer).toHaveText('Some data [static]')
 
@@ -127,7 +128,7 @@ test.describe('stale-prefetch-entry', () => {
     pendingRequests.get('Some data [dynamic]').resolve()
 
     // Now the dynamic data appears.
-    const dynamicContainer = browser.locator('#dynamic')
+    const dynamicContainer = browser.locator('#dynamic').first()
     await dynamicContainer.waitFor({ timeout: 5_000 })
     await expect(dynamicContainer).toHaveText('Some data [dynamic]')
   })

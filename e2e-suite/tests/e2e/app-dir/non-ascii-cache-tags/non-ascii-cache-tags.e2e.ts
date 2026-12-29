@@ -35,7 +35,9 @@ test.describe('non-ASCII cache tags', () => {
   const PATH = `/${encodeURIComponent(SLUG)}`
 
   const renderText = async (selector: string) =>
-    cheerio.load(await (await fetch(next.url + PATH)).text())(selector).text()
+    cheerio
+      .load(await (await fetch(next.url + PATH)).text())(selector)
+      .text()
 
   test('serves a non-ASCII slug ISR page without ERR_INVALID_CHAR', async () => {
     const res = await fetch(next.url + PATH)

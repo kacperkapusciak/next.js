@@ -41,16 +41,23 @@ const sourceOf = (file) => {
 }
 
 const modesOf = (source) =>
-  source.startsWith('test/development/') ? ['dev'] : source.startsWith('test/production/') ? ['start'] : ['start', 'dev']
+  source.startsWith('test/development/')
+    ? ['dev']
+    : source.startsWith('test/production/')
+      ? ['start']
+      : ['start', 'dev']
 const queue = values.baseline
-  ? files.flatMap((source) => modesOf(source).map((mode) => ({ file: source, source, mode, infraFailures: 0 })))
+  ? files.flatMap((source) =>
+      modesOf(source).map((mode) => ({ file: source, source, mode, infraFailures: 0 }))
+    )
   : files.flatMap((file) => {
       const source = sourceOf(file)
       const modes = values.mode === 'all' ? modesOf(source) : [values.mode]
       const [, marks = ''] =
         readFileSync(path.join(suite, file), 'utf8').match(/^\/\/ Sandbox: (.*)$/m) ?? []
       const fresh = values.fresh || marks.includes('fresh')
-      const bundlers = marks.includes('webpack') && !values.webpack ? [false, true] : [values.webpack]
+      const bundlers =
+        marks.includes('webpack') && !values.webpack ? [false, true] : [values.webpack]
       return modes.flatMap((mode) =>
         bundlers.map((webpack) => ({ file, source, mode, fresh, webpack, infraFailures: 0 }))
       )
@@ -61,7 +68,11 @@ const archive = execFileSync(
   ['-cz', '--exclude=node_modules', '--exclude=.e2e', '--exclude=e2b', '.'],
   { cwd: suite, maxBuffer: 64 * 1024 * 1024, env: { ...process.env, COPYFILE_DISABLE: '1' } }
 )
-const runDir = path.join(suite, '.e2e/sandboxes', `${Date.now()}-${process.pid}-${values.baseline ? 'baseline' : values.mode}${values.webpack ? '-webpack' : ''}`)
+const runDir = path.join(
+  suite,
+  '.e2e/sandboxes',
+  `${Date.now()}-${process.pid}-${values.baseline ? 'baseline' : values.mode}${values.webpack ? '-webpack' : ''}`
+)
 mkdirSync(runDir, { recursive: true })
 
 const portedCommand = ({ file, fresh }) => {
@@ -79,7 +90,11 @@ const results = []
 async function exec(sandbox, { mode, webpack }, command, timeoutMs) {
   try {
     const { exitCode, stdout, stderr } = await sandbox.commands.run(command, {
-      envs: { ...env, NEXT_TEST_MODE: mode, [webpack ? 'IS_WEBPACK_TEST' : 'IS_TURBOPACK_TEST']: '1' },
+      envs: {
+        ...env,
+        NEXT_TEST_MODE: mode,
+        [webpack ? 'IS_WEBPACK_TEST' : 'IS_TURBOPACK_TEST']: '1',
+      },
       timeoutMs,
     })
     return { exitCode, output: stdout + stderr }
@@ -116,15 +131,15 @@ async function worker(_, index) {
         sandbox ??= await openSandbox()
         const ported = values.baseline
           ? undefined
-          : await exec(
-              sandbox,
-              job,
-              `cd /repo/e2e-suite && ${portedCommand(job)}`,
-              15 * 60 * 1000
-            )
+          : await exec(sandbox, job, `cd /repo/e2e-suite && ${portedCommand(job)}`, 15 * 60 * 1000)
         const old =
           values.old || values.baseline
-            ? await exec(sandbox, job, `cd /repo && pnpm exec jest --runInBand --runTestsByPath ${quote(job.source)}`, 10 * 60 * 1000)
+            ? await exec(
+                sandbox,
+                job,
+                `cd /repo && pnpm exec jest --runInBand --runTestsByPath ${quote(job.source)}`,
+                10 * 60 * 1000
+              )
             : undefined
         const name = `${job.file.replaceAll('/', '__')}.${job.mode}${job.webpack ? '.webpack' : ''}`
         if (ported) writeFileSync(path.join(runDir, `${name}.new.log`), ported.output)
@@ -136,7 +151,8 @@ async function worker(_, index) {
           webpack: Boolean(job.webpack),
           passed: (ported ?? old).exitCode === 0,
           // Every test is skipped in this mode, which proves nothing about the port.
-          skipped: ported !== undefined && ported.exitCode !== 0 && ported.output.includes('NO_TESTS'),
+          skipped:
+            ported !== undefined && ported.exitCode !== 0 && ported.output.includes('NO_TESTS'),
           oldPassed: old && old.exitCode === 0,
           seconds: Math.round((Date.now() - started) / 1000),
         })
@@ -145,7 +161,14 @@ async function worker(_, index) {
         sandbox = undefined
         job.infraFailures += 1
         if (job.infraFailures < 3) queue.push(job)
-        else results.push({ file: job.file, source: job.source, mode: job.mode, webpack: Boolean(job.webpack), infrastructure: String(error) })
+        else
+          results.push({
+            file: job.file,
+            source: job.source,
+            mode: job.mode,
+            webpack: Boolean(job.webpack),
+            infrastructure: String(error),
+          })
       }
       writeFileSync(path.join(runDir, 'results.json'), JSON.stringify(results, null, 2))
     }
@@ -154,9 +177,7 @@ async function worker(_, index) {
   }
 }
 
-await Promise.all(
-  Array.from({ length: Math.min(Number(values.sandboxes), total) }, worker)
-)
+await Promise.all(Array.from({ length: Math.min(Number(values.sandboxes), total) }, worker))
 
 const label = (r) => `${r.mode}${r.webpack ? ' webpack' : ''} ${r.file}`
 const count = (test) => results.filter(test).length
@@ -164,7 +185,9 @@ console.log(`passed ${count((r) => r.passed)} of ${total} runs`)
 if (values.old) console.log(`old suite passed ${count((r) => r.oldPassed)} of ${total}`)
 for (const r of results.filter((r) => r.skipped)) console.log(`SKIPPED ${label(r)}`)
 for (const r of results.filter((r) => !r.passed && !r.skipped)) {
-  console.log(`${r.infrastructure ? 'INFRA' : 'FAIL'} ${label(r)}${r.oldPassed === false ? ' (old fails too)' : ''}`)
+  console.log(
+    `${r.infrastructure ? 'INFRA' : 'FAIL'} ${label(r)}${r.oldPassed === false ? ' (old fails too)' : ''}`
+  )
 }
 console.log(runDir)
 process.exitCode = results.every((r) => r.passed || r.skipped) ? 0 : 1

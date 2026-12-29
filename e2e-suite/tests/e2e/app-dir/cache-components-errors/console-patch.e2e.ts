@@ -1,4 +1,5 @@
 // Ported from test/e2e/app-dir/cache-components-errors/console-patch.test.ts
+// Sandbox: fresh
 import { test } from '@e2e-dev/web'
 import { expect } from 'e2e'
 import { createNextApp, fileRef, isNextDev, isTurbopack } from '../../../../support/next-app.ts'

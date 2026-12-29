@@ -34,7 +34,9 @@ for (const { title, dependencies, nextConfig } of [
     test('should render the page', async ({ browser }) => {
       await openPage(browser, next, '/')
       await browser.locator('#nprogress .bar').waitFor()
-      expect(await computedCss(browser, '#nprogress .bar', 'background-color')).toBe('rgb(34, 153, 221)')
+      expect(await computedCss(browser, '#nprogress .bar', 'background-color')).toBe(
+        'rgb(34, 153, 221)'
+      )
     })
   })
 }

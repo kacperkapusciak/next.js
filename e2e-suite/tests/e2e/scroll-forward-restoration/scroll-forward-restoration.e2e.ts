@@ -37,9 +37,7 @@ test.describe('Scroll Forward Restoration Support', () => {
     await browser.evaluate('window.didHydrate = false')
     await browser.evaluate('window.history.forward()')
 
-    await expect
-      .poll(() => browser.evaluate('window.didHydrate'), { timeout: 3_000 })
-      .toBe(true)
+    await expect.poll(() => browser.evaluate('window.didHydrate'), { timeout: 3_000 }).toBe(true)
 
     const newScrollX = Math.floor(await browser.evaluate(() => window.scrollX))
     const newScrollY = Math.floor(await browser.evaluate(() => window.scrollY))

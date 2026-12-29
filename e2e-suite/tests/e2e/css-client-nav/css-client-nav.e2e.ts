@@ -68,9 +68,7 @@ test.describe('CSS Module client-side navigation', { skip: forceGate('!deploy') 
   })
 
   const openBrowser = (browser: Browser, url: string) =>
-    isNextDev
-      ? openPage(browser, next, url)
-      : openPage(browser, next, url, { baseUrl: proxyUrl })
+    isNextDev ? openPage(browser, next, url) : openPage(browser, next, url, { baseUrl: proxyUrl })
 
   // The old `waitForElementByCss` also waited for the page's load event.
   async function waitForElement(browser: Browser, selector: string) {

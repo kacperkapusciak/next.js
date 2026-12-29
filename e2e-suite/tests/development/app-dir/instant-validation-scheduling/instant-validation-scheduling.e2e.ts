@@ -45,17 +45,13 @@ test.describe('instant-validation-scheduling', () => {
     return terminal!
   }
 
-  async function navigate(
-    browser: Browser,
-    act: RouterAct,
-    href: string,
-    destinationText: string
-  ) {
+  async function navigate(browser: Browser, act: RouterAct, href: string, destinationText: string) {
+    // Activity keeps the previous routes in the document, hidden.
     await act(async () => {
-      await browser.locator(`input[data-link-accordion="${href}"]`).click()
-      await browser.locator(`a[href="${href}"]`).click()
+      await browser.locator(`input[data-link-accordion="${href}"]:visible`).click()
+      await browser.locator(`a[href="${href}"]:visible`).click()
     })
-    const route = browser.locator('#route').first()
+    const route = browser.locator('#route:visible')
     await route.waitFor({ timeout: 5_000 })
     await expect(route).toHaveText(destinationText, { timeout: 3_000 })
   }

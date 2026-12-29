@@ -38,21 +38,31 @@ interface ExecuteOptions {
   includeRuntimeEntrypoints?: boolean
   /** What the source sets on `next.env` around the call. */
   env?: Record<string, string>
+  /** The variable that carries `id`, or `default` for none. */
+  envKey?: 'NEXT_DEPLOYMENT_ID' | 'BUILD_ID' | 'default'
+  /** Reads the page's data. The default opens the page in the browser. */
+  readData?: ReadData
 }
+
+type ReadData = (pathname: string) => Promise<string>
 
 export type Execution = Awaited<ReturnType<typeof execute>>
 
-/** `execute(next, 'NEXT_DEPLOYMENT_ID', id)`. */
+/** `execute(next, envKey, id)`. */
 export async function execute(
   browser: Browser,
   next: NextApp,
   id: string,
-  { includeRuntimeEntrypoints = false, env = {} }: ExecuteOptions = {}
+  {
+    includeRuntimeEntrypoints = false,
+    env = {},
+    envKey = 'NEXT_DEPLOYMENT_ID',
+    readData = async (pathname) => {
+      await openPage(browser, next, pathname)
+      return textOf(browser, 'data')
+    },
+  }: ExecuteOptions = {}
 ) {
-  const readData = async (pathname: string) => {
-    await openPage(browser, next, pathname)
-    return textOf(browser, 'data')
-  }
   /** Reads a page, then the last-read cache keys that `pattern` finds in the new output. */
   const readKeys = async (read: () => Promise<string>, pattern: RegExp) => {
     const logs = await cliOutputFromHere(next)
@@ -63,7 +73,7 @@ export async function execute(
   }
 
   await next.call('stop')
-  await next.call('start', { env: { ...env, NEXT_DEPLOYMENT_ID: id } })
+  await next.call('start', { env: envKey === 'default' ? env : { ...env, [envKey]: id } })
 
   const prerenderMatch = (await next.get<string>('cliOutput')).match(
     /^CustomCacheHandler::get .* \[\["_N_T_\/layout","_N_T_\/\(site\)\/layout","_N_T_\/\(site\)\/prerender\/layout","_N_T_\/\(site\)\/prerender\/page","_N_T_\/prerender"\]\]$/m
@@ -83,7 +93,8 @@ export async function execute(
 
   let imageSrc!: string
   const importUseClientImage = await readKeys(async () => {
-    const data = await readData('/import-use-client-image')
+    await openPage(browser, next, '/import-use-client-image')
+    const data = await textOf(browser, 'data')
     const image = browser.locator('#cached-image').first()
     await image.waitFor({ timeout: 5_000 })
     imageSrc = (await image.getAttribute('src'))!
@@ -210,8 +221,8 @@ export async function execute(
   }
 }
 
-export async function seedDurableCache(browser: Browser, next: NextApp) {
+export async function seedDurableCache(browser: Browser, next: NextApp, readData?: ReadData) {
   await next.call('stop')
   await next.call('deleteFile', 'handler-remote-data.json')
-  return execute(browser, next, 'dpl-id-1', { includeRuntimeEntrypoints: true })
+  return execute(browser, next, 'dpl-id-1', { includeRuntimeEntrypoints: true, readData })
 }

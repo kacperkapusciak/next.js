@@ -18,10 +18,7 @@ import { openPage } from '../../../../support/open.ts'
 
 const { dependencies } = JSON.parse(
   readFileSync(
-    new URL(
-      '../../../../../test/e2e/opentelemetry/instrumentation/package.json',
-      import.meta.url
-    ),
+    new URL('../../../../../test/e2e/opentelemetry/instrumentation/package.json', import.meta.url),
     'utf8'
   )
 )
@@ -177,8 +174,7 @@ test.describe('opentelemetry - default', () => {
             getCollector()
               .getSpans()
               .filter(
-                (span) =>
-                  span.traceId === traceId && span.name === 'test.serverActionCompleted'
+                (span) => span.traceId === traceId && span.name === 'test.serverActionCompleted'
               ),
           { timeout: 3000 }
         )

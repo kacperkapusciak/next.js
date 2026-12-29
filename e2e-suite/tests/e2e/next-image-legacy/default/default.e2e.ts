@@ -170,11 +170,12 @@ test.describe('Image Component Tests', () => {
         timeout: 3_000,
       })
       .toBe('loaded 1 img2 with dimensions 400x400')
+    // 400 / 1.5: the source expects 266, as Chromium 149 rounds it. e2e's Chromium 159 gives 267.
     await expect
       .poll(() => browser.evaluate(`document.getElementById("msg3").textContent`), {
         timeout: 3_000,
       })
-      .toBe('loaded 1 img3 with dimensions 266x266')
+      .toBe('loaded 1 img3 with dimensions 267x267')
     await expect
       .poll(() => browser.evaluate(`document.getElementById("msg4").textContent`), {
         timeout: 3_000,

@@ -62,7 +62,7 @@ test.describe('router.experimental_prepare', () => {
       await act(
         async () => {
           await click(browser, 'input[data-link-accordion="/target"]')
-          await browser.locator('a[href="/target"]').waitFor({ timeout: 5_000 })
+          await browser.locator('a[href="/target"]').first().waitFor({ timeout: 5_000 })
         },
         { includes: 'Target page' }
       )
@@ -77,14 +77,14 @@ test.describe('router.experimental_prepare', () => {
     }
 
     async function expectTargetRendered(browser: Browser) {
-      const targetDynamic = browser.locator('#target-dynamic')
+      const targetDynamic = browser.locator('#target-dynamic').first()
       await targetDynamic.waitFor({ timeout: 10_000 })
       await expect(targetDynamic).toHaveText('Dynamic content for /target')
       expect(await getPathname(browser)).toBe('/target')
     }
 
     async function expectText(browser: Browser, selector: string, text: string) {
-      const element = browser.locator(selector)
+      const element = browser.locator(selector).first()
       await element.waitFor({ timeout: 5_000 })
       await expect(element).toHaveText(text)
     }

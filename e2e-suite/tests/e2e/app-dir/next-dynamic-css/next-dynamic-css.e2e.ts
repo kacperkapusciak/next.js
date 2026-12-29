@@ -76,13 +76,10 @@ test.describe('next-dynamic-css', () => {
               releasePageChunk()
             }
           })
-          await page.route(
-            /\/_next\/static\/chunks\/app\/page\/page-[^/]*\.js/,
-            async (route) => {
-              await dynamicChunkLoaded
-              await route.continue()
-            }
-          )
+          await page.route(/\/_next\/static\/chunks\/app\/page\/page-[^/]*\.js/, async (route) => {
+            await dynamicChunkLoaded
+            await route.continue()
+          })
         },
       })
       await expectText(browser, '#component', 'Hello Component')

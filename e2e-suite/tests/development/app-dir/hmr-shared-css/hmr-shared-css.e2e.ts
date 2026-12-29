@@ -26,10 +26,7 @@ test.describe('hmr-app-and-pages', () => {
     expect(await getBackgroundColor(browser)).toEqual('rgb(255, 255, 255)')
 
     await next.patchFile('app/styles.css', (content) =>
-      content!.replace(
-        'background-color: rgb(255, 255, 255);',
-        'background-color: rgb(255, 0, 0);'
-      )
+      content!.replace('background-color: rgb(255, 255, 255);', 'background-color: rgb(255, 0, 0);')
     )
 
     await overlay(browser).waitForNoRedbox()
@@ -42,10 +39,7 @@ test.describe('hmr-app-and-pages', () => {
     expect(await getBackgroundColor(browser)).toEqual('rgb(255, 0, 0)')
 
     await next.patchFile('app/styles.css', (content) =>
-      content!.replace(
-        'background-color: rgb(255, 0, 0);',
-        'background-color: rgb(255, 255, 255);'
-      )
+      content!.replace('background-color: rgb(255, 0, 0);', 'background-color: rgb(255, 255, 255);')
     )
 
     await overlay(browser).waitForNoRedbox()

@@ -9,8 +9,7 @@ test.describe('next-dist-client-esm-import', () => {
   const { dependencies } = fixturePackage
 
   const next = createNextApp({
-    source:
-      'test/e2e/app-dir/next-dist-client-esm-import/next-dist-client-esm-import.test.ts',
+    source: 'test/e2e/app-dir/next-dist-client-esm-import/next-dist-client-esm-import.test.ts',
     setup: { dependencies },
   })
   test.beforeAll(() => next.start())

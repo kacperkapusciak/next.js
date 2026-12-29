@@ -6,7 +6,8 @@ import { openPage } from '../../../support/open.ts'
 
 test.describe('middleware-dynamic-basepath-matcher-rewrites', () => {
   const next = createNextApp({
-    source: 'test/e2e/middleware-dynamic-basepath-matcher-rewrites/middleware-dynamic-basepath-matcher-rewrites.test.ts',
+    source:
+      'test/e2e/middleware-dynamic-basepath-matcher-rewrites/middleware-dynamic-basepath-matcher-rewrites.test.ts',
   })
   test.beforeAll(() => next.start())
   test.afterAll(() => next.stop())

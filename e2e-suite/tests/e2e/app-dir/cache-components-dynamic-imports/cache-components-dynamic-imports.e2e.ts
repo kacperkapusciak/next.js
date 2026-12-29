@@ -16,33 +16,37 @@ test.describe('async imports in cacheComponents', () => {
 })
 
 // This block intentionally exercises a failed build, so there is no deployment to test.
-test.describe('async imports in cacheComponents - external packages', { skip: forceGate('!deploy') }, () => {
-  const next = createNextApp({
-    source,
-    setup: { files: fileRef('external'), skipStart: true },
-  })
-  test.beforeAll(() => next.start())
-  test.afterAll(() => next.stop())
+test.describe(
+  'async imports in cacheComponents - external packages',
+  { skip: forceGate('!deploy') },
+  () => {
+    const next = createNextApp({
+      source,
+      setup: { files: fileRef('external'), skipStart: true },
+    })
+    test.beforeAll(() => next.start())
+    test.afterAll(() => next.stop())
 
-  // This is currently expected to fail because we can only track `import()` in bundled code,
-  // and packages marked as external aren't bundled.
-  test('does not instrument import() in external packages', async ({ browser }) => {
-    const expectedError = 'https://nextjs.org/docs/messages/blocking-prerender-dynamic'
-    if (!isNextDev) {
-      // in prod, we fail during the build
-      const startError = await next.call('start').then(
-        () => undefined,
-        (error: Error) => error
-      )
-      expect(startError).toBeDefined()
-      expect(await next.get<string>('cliOutput')).toContain(expectedError)
-    } else {
-      // in dev, we fail when visiting the page
-      await next.call('start')
-      await openPage(browser, next, '/')
-      await expect
-        .poll(() => next.get<string>('cliOutput'), { timeout: 3_000 })
-        .toContain(expectedError)
-    }
-  })
-})
+    // This is currently expected to fail because we can only track `import()` in bundled code,
+    // and packages marked as external aren't bundled.
+    test('does not instrument import() in external packages', async ({ browser }) => {
+      const expectedError = 'https://nextjs.org/docs/messages/blocking-prerender-dynamic'
+      if (!isNextDev) {
+        // in prod, we fail during the build
+        const startError = await next.call('start').then(
+          () => undefined,
+          (error: Error) => error
+        )
+        expect(startError).toBeDefined()
+        expect(await next.get<string>('cliOutput')).toContain(expectedError)
+      } else {
+        // in dev, we fail when visiting the page
+        await next.call('start')
+        await openPage(browser, next, '/')
+        await expect
+          .poll(() => next.get<string>('cliOutput'), { timeout: 3_000 })
+          .toContain(expectedError)
+      }
+    })
+  }
+)

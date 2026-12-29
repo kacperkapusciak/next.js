@@ -63,7 +63,9 @@ test.describe('interception-dynamic-segment-rebuild', () => {
   }
 
   const renderFullPage = async (pathname: string) =>
-    cheerio.load(await (await fetch(next.url + pathname)).text())('#full-page').text()
+    cheerio
+      .load(await (await fetch(next.url + pathname)).text())('#full-page')
+      .text()
 
   async function expectUserRewrites(browser: Browser) {
     expect(await renderFullPage('/user-rewrite')).toBe('Full page item: 2')

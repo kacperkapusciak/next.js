@@ -16,9 +16,7 @@ test.describe('static-rsc-cache-components', () => {
     return
   }
 
-  test('navigates to prerendered route without waiting for dynamic render', async ({
-    browser,
-  }) => {
+  test('navigates to prerendered route without waiting for dynamic render', async ({ browser }) => {
     await openPage(browser, next, '/')
 
     // Track elapsed time across the client navigation.

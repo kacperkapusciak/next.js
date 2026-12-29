@@ -12,9 +12,10 @@ const { findPort } = await loadRepoHelper<
 const { createTestDataServer } = await loadRepoHelper<
   typeof import('../../../../../../test/lib/test-data-service/writer.ts')
 >('test/lib/test-data-service/writer.ts')
-const { createTestLog } = await loadRepoHelper<
-  typeof import('../../../../../../test/lib/test-log.ts')
->('test/lib/test-log.ts')
+const { createTestLog } =
+  await loadRepoHelper<typeof import('../../../../../../test/lib/test-log.ts')>(
+    'test/lib/test-log.ts'
+  )
 
 const isNextDeploy = process.env.NEXT_TEST_MODE === 'deploy'
 

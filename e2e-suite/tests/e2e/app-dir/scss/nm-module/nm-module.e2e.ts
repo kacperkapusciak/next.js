@@ -28,9 +28,7 @@ for (const { title, dependencies, nextConfig } of [
       await openPage(browser, next, '/')
       await browser.locator('#nm-div').waitFor({ timeout: 5000 })
       expect(
-        await browser.evaluate(
-          () => getComputedStyle(document.querySelector('#nm-div')!).color
-        )
+        await browser.evaluate(() => getComputedStyle(document.querySelector('#nm-div')!).color)
       ).toBe('rgb(255, 0, 0)')
     })
   })

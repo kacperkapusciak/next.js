@@ -6,8 +6,11 @@ import stripAnsi from 'strip-ansi'
 import { forceGate } from '../../../../support/gate.ts'
 import { createNextApp } from '../../../../support/next-app.ts'
 import { openPage } from '../../../../support/open.ts'
-import { expectCollapsedRedbox } from '../../../../support/overlay.ts'
-import { expectedTimeoutErrorMessage } from '../../../../../test/e2e/app-dir/use-cache-hanging-timeout-message.ts'
+import { expectCollapsedRedbox, loadRepoHelper } from '../../../../support/overlay.ts'
+
+const { expectedTimeoutErrorMessage } = await loadRepoHelper<
+  typeof import('../../../../../test/e2e/app-dir/use-cache-hanging-timeout-message.ts')
+>('test/e2e/app-dir/use-cache-hanging-timeout-message.ts')
 
 // Client navigation diagnostics only run against the dev server.
 test.describe('use-cache-hanging', { skip: forceGate('dev') }, () => {

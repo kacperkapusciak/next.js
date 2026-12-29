@@ -12,18 +12,12 @@ test.describe('parallel-routes-catchall-css', () => {
   test.afterAll(() => next.stop())
 
   const getChildrenBackgroundColor = (browser: Browser) =>
-    browser.evaluate(
-      () => getComputedStyle(document.getElementById('main')!).backgroundColor
-    )
+    browser.evaluate(() => getComputedStyle(document.getElementById('main')!).backgroundColor)
 
   const getSlotBackgroundColor = (browser: Browser) =>
-    browser.evaluate(
-      () => getComputedStyle(document.getElementById('slot')!).backgroundColor
-    )
+    browser.evaluate(() => getComputedStyle(document.getElementById('slot')!).backgroundColor)
 
-  test('should properly load the Head content from multiple leaf segments', async ({
-    browser,
-  }) => {
+  test('should properly load the Head content from multiple leaf segments', async ({ browser }) => {
     await openPage(browser, next, '/')
 
     // the page background should be blue

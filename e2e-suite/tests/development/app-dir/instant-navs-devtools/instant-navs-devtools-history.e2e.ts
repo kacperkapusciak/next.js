@@ -52,9 +52,7 @@ const waitForAppHydration = (browser: Browser) =>
     .waitFor({ timeout: 10_000 })
 
 async function openInstantNavPanel(browser: Browser) {
-  const devToolsIndicator = browser.locator(
-    'nextjs-portal [data-nextjs-dev-tools-button]:visible'
-  )
+  const devToolsIndicator = browser.locator('nextjs-portal [data-nextjs-dev-tools-button]:visible')
   await devToolsIndicator.waitFor({ timeout: 5_000 })
   await devToolsIndicator.click()
   await waitForPanelRouterTransition()
@@ -120,9 +118,7 @@ const expectTargetPageRendered = (browser: Browser) =>
   browser.locator('[data-testid="dynamic-content"]').waitFor({ timeout: 30_000 })
 
 const expectPathname = (browser: Browser, pathname: string) =>
-  expect
-    .poll(async () => new URL(await browser.url()).pathname, { timeout: 3_000 })
-    .toBe(pathname)
+  expect.poll(async () => new URL(await browser.url()).pathname, { timeout: 3_000 }).toBe(pathname)
 
 async function expectPostLoadingAt(pathname: string, browser: Browser) {
   await expectPathname(browser, pathname)
@@ -131,8 +127,7 @@ async function expectPostLoadingAt(pathname: string, browser: Browser) {
 
 test.describe('instant-nav-panel', () => {
   const next = createNextApp({
-    source:
-      'test/development/app-dir/instant-navs-devtools/instant-navs-devtools-history.test.ts',
+    source: 'test/development/app-dir/instant-navs-devtools/instant-navs-devtools-history.test.ts',
   })
   test.beforeAll(() => next.start())
   test.afterAll(() => next.stop())
@@ -231,9 +226,7 @@ test.describe('instant-nav-panel', () => {
 
       // The traversal restores home with its real content.
       await waitForHomeTitle(browser)
-      await expect
-        .poll(() => browser.url(), { timeout: 3_000 })
-        .not.toContain('/target-page')
+      await expect.poll(() => browser.url(), { timeout: 3_000 }).not.toContain('/target-page')
 
       // The capture no longer corresponds to what's on screen, so the panel
       // returns to awaiting the next navigation, with the cookie still set.

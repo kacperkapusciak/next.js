@@ -37,7 +37,7 @@ test.describe('view-transitions', () => {
     // Click the link to navigate to page two
     // The first link causes a sliding transition
     // The second link causes a default transition (cross-fade)
-    await browser.locator('a[href="/transition-types/page-two"]').click()
+    await browser.locator('a[href="/transition-types/page-two"]').first().click()
 
     await assertNoConsoleErrors(browser)
   })

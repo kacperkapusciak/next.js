@@ -6,8 +6,7 @@ import { openPage } from '../../../../../support/open.ts'
 
 const redTextCss = (browser: Browser, property: string) =>
   browser.evaluate(
-    (name: string) =>
-      getComputedStyle(document.querySelector('.red-text')!).getPropertyValue(name),
+    (name: string) => getComputedStyle(document.querySelector('.red-text')!).getPropertyValue(name),
     property
   )
 

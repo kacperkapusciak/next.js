@@ -38,18 +38,20 @@ test.describe('react version', () => {
   test('Pages Router page with edge runtime', async ({ browser }) => {
     await openPage(browser, next, '/pages/edge-page')
 
-    await expect.poll(() => readOutput(browser)).toEqual({
-      server: {
-        react: 'default',
-        serverFavoringBrowser: 'browser',
-        serverFavoringEdge: 'edge-light',
-      },
-      client: {
-        react: 'default',
-        serverFavoringBrowser: 'browser',
-        serverFavoringEdge: 'browser',
-      },
-    })
+    await expect
+      .poll(() => readOutput(browser))
+      .toEqual({
+        server: {
+          react: 'default',
+          serverFavoringBrowser: 'browser',
+          serverFavoringEdge: 'edge-light',
+        },
+        client: {
+          react: 'default',
+          serverFavoringBrowser: 'browser',
+          serverFavoringEdge: 'browser',
+        },
+      })
   })
 
   test('Pages Router page headers with nodejs runtime', async () => {
@@ -65,18 +67,20 @@ test.describe('react version', () => {
   test('Pages Router page with nodejs runtime after hydration', async ({ browser }) => {
     await openPage(browser, next, '/pages/node-page')
 
-    await expect.poll(() => readOutput(browser)).toEqual({
-      server: {
-        react: 'default',
-        serverFavoringBrowser: 'node',
-        serverFavoringEdge: 'node',
-      },
-      client: {
-        react: 'default',
-        serverFavoringBrowser: 'browser',
-        serverFavoringEdge: 'browser',
-      },
-    })
+    await expect
+      .poll(() => readOutput(browser))
+      .toEqual({
+        server: {
+          react: 'default',
+          serverFavoringBrowser: 'node',
+          serverFavoringEdge: 'node',
+        },
+        client: {
+          react: 'default',
+          serverFavoringBrowser: 'browser',
+          serverFavoringEdge: 'browser',
+        },
+      })
   })
 
   test('Pages Router API route with nodejs runtime', async () => {
@@ -129,23 +133,25 @@ test.describe('react version', () => {
     await browser.locator('input[type="submit"]').click()
     await browser.locator('output[aria-busy="false"]').waitFor({ timeout: 10_000 })
 
-    await expect.poll(() => readOutput(browser)).toEqual({
-      server: {
-        react: 'react-server',
-        serverFavoringBrowser: 'browser',
-        serverFavoringEdge: 'edge-light',
-      },
-      client: {
-        react: 'default',
-        serverFavoringBrowser: 'browser',
-        serverFavoringEdge: 'browser',
-      },
-      action: {
-        react: 'react-server',
-        serverFavoringBrowser: 'browser',
-        serverFavoringEdge: 'edge-light',
-      },
-    })
+    await expect
+      .poll(() => readOutput(browser))
+      .toEqual({
+        server: {
+          react: 'react-server',
+          serverFavoringBrowser: 'browser',
+          serverFavoringEdge: 'edge-light',
+        },
+        client: {
+          react: 'default',
+          serverFavoringBrowser: 'browser',
+          serverFavoringEdge: 'browser',
+        },
+        action: {
+          react: 'react-server',
+          serverFavoringBrowser: 'browser',
+          serverFavoringEdge: 'edge-light',
+        },
+      })
   })
 
   test('App Router page headers with nodejs runtime', async () => {
@@ -164,23 +170,25 @@ test.describe('react version', () => {
     await browser.locator('input[type="submit"]').click()
     await browser.locator('output[aria-busy="false"]').waitFor({ timeout: 10_000 })
 
-    await expect.poll(() => readOutput(browser)).toEqual({
-      server: {
-        react: 'react-server',
-        serverFavoringBrowser: 'node',
-        serverFavoringEdge: 'node',
-      },
-      client: {
-        react: 'default',
-        serverFavoringBrowser: 'browser',
-        serverFavoringEdge: 'browser',
-      },
-      action: {
-        react: 'react-server',
-        serverFavoringBrowser: 'node',
-        serverFavoringEdge: 'node',
-      },
-    })
+    await expect
+      .poll(() => readOutput(browser))
+      .toEqual({
+        server: {
+          react: 'react-server',
+          serverFavoringBrowser: 'node',
+          serverFavoringEdge: 'node',
+        },
+        client: {
+          react: 'default',
+          serverFavoringBrowser: 'browser',
+          serverFavoringEdge: 'browser',
+        },
+        action: {
+          react: 'react-server',
+          serverFavoringBrowser: 'node',
+          serverFavoringEdge: 'node',
+        },
+      })
   })
 
   test('App Router Route Handler with nodejs runtime', async () => {

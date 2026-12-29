@@ -7,8 +7,7 @@ import { openPage } from '../../../../support/open.ts'
 for (const runtime of ['edge', 'nodejs']) {
   test.describe(`dynamic-css-client-navigation dynamic import ${runtime}`, () => {
     const next = createNextApp({
-      source:
-        'test/production/dynamic-css-client-navigation/dynamic-import/dynamic-import.test.ts',
+      source: 'test/production/dynamic-css-client-navigation/dynamic-import/dynamic-import.test.ts',
     })
     test.beforeAll(() => next.start())
     test.afterAll(() => next.stop())
