@@ -2,6 +2,7 @@
 import { test } from '@e2e-dev/web'
 import cheerio from 'cheerio'
 import { expect } from 'e2e'
+import { waitForIdleNetwork } from '../../../../support/live-page.ts'
 import { createNextApp, fileRef, isNextDev, type NextApp } from '../../../../support/next-app.ts'
 import { openPage } from '../../../../support/open.ts'
 
@@ -20,8 +21,7 @@ test.describe('interception-route-prefetch-cache', () => {
       browser,
     }) => {
       await openPage(browser, next, '/')
-      // `openPage` cannot wait for an idle network, so load the page again.
-      await browser.goto(`${next.url}/`, { waitUntil: 'networkidle' })
+      await waitForIdleNetwork()
 
       await browser.locator('[href="/foo"]').click()
 

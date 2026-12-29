@@ -34,17 +34,16 @@ export interface OpenOptions {
 }
 
 const logs = new WeakMap<Browser, Array<PageLog | Promise<PageLog>>>()
-const prepared = new WeakSet<Browser>()
+const opened = new WeakSet<Browser>()
 
 /** Sets up a blank page the way the old `browser.setup()` and `loadPage()` did. */
 async function preparePage(browser: Browser, options: OpenOptions) {
   // The old helper closed the previous page, and its listeners and routes with it.
-  if (prepared.has(browser)) {
+  if (opened.has(browser)) {
     const previous = await browser.tabs()
     await browser.newTab()
     for (const tab of previous) await tab.close()
   }
-  prepared.add(browser)
   await browser.goto('about:blank')
 
   const page = livePage()
@@ -126,9 +125,10 @@ export async function openPage(
   options: OpenOptions = {}
 ) {
   const { waitUntil = 'load', waitHydration = true, baseUrl, ...setup } = options
-  if (Object.keys(setup).length > 0 || waitUntil === 'commit' || prepared.has(browser)) {
+  if (Object.keys(setup).length > 0 || waitUntil === 'commit' || opened.has(browser)) {
     await preparePage(browser, setup)
   }
+  opened.add(browser)
 
   const url = /^https?:/.test(pathname) ? pathname : (baseUrl ?? next.url) + pathname
   if (waitUntil === 'commit') await livePage().goto(url, { waitUntil })

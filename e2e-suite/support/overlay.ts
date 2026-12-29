@@ -27,7 +27,8 @@ const jestState = {
   },
 }
 
-async function withJestState<T>(run: () => T | Promise<T>): Promise<T> {
+/** Runs repo helpers that call Jest's global `expect` themselves. */
+export async function withJestState<T>(run: () => T | Promise<T>): Promise<T> {
   const previous = Object.getOwnPropertyDescriptor(globalThis, slot)
   Object.defineProperty(globalThis, slot, { value: jestState, configurable: true, writable: true })
   try {
@@ -62,13 +63,16 @@ const { jestExpect, utils, SnapshotState } = await withJestState(async () => {
 export function overlayBrowser(browser: Browser): Playwright {
   const waitForElementByCss = (selector: string, timeout = 10_000) => {
     const found = livePage().waitForSelector(selector, { timeout, state: 'visible' })
-    return Object.assign(found, { click: async () => (await found)!.click() })
+    return Object.assign(found, {
+      click: async () => (await found)!.click(),
+      text: async () => (await found)!.innerText(),
+    })
   }
   const adapter = {
     on: (event: 'request', listener: () => void) => void livePage().on(event, listener),
     off: (event: 'request', listener: () => void) => void livePage().off(event, listener),
     log: () => browserLogs(browser),
-    close: async () => {},
+    close: () => browser.goto('about:blank'),
     eval: (fn: string | (() => unknown), ...args: unknown[]) =>
       livePage()
         .evaluate(fn as never, ...(args as []))

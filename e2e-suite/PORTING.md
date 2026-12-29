@@ -68,6 +68,17 @@ for the shape and `node_modules/e2e/docs/migrate/playwright.mdx` for the API map
 - `next.render$` becomes `fetch` plus `cheerio.load`, resolved from the repo root.
 - A test the source skips is ported and stays skipped with its reason.
 
+## Several files with one body
+
+Many sources are a few lines: they set `process.env` or an option, then run a shared
+`*.util.ts` or another `.test.ts`. Port the body once as a function in a
+`*.util.ts` beside the ports (`export function registerX({ source, ... })`), and have
+every `.e2e.ts` call it with its own title, `source` and options. Never import one
+`.e2e.ts` from another. `process.env.X = '...'` becomes `hostEnv: { X: '...' }` on
+`createNextApp`, plus a parameter where the test body reads it. Repo helpers that call
+Jest's global `expect` themselves run inside `withJestState(() => ...)`.
+Functions passed to `next.call` and `next.patchFile` need no `AsyncResource.bind`.
+
 ## Helpers for the harder files
 
 Examples, all passing: `tests/development/app-dir/edge-errors-hmr`,

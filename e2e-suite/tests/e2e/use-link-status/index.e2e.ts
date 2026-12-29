@@ -1,13 +1,9 @@
 // Ported from test/e2e/use-link-status/index.test.ts
 import { test } from '@e2e-dev/web'
 import { expect } from 'e2e'
+import { waitForIdleNetwork } from '../../../support/live-page.ts'
 import { createNextApp } from '../../../support/next-app.ts'
 import { openPage } from '../../../support/open.ts'
-
-// The source calls `waitForIdleNetwork()` before it waits for the next page. e2e
-// has no such wait outside `goto`, so its 60 s budget goes to the element that
-// follows it.
-const navigated = { timeout: 60_000 }
 
 test.describe('useLinkStatus', () => {
   const next = createNextApp({ source: 'test/e2e/use-link-status/index.test.ts' })
@@ -32,7 +28,8 @@ test.describe('useLinkStatus', () => {
     expect(await browser.locator('#post-1-loading').count()).toBe(0)
 
     // Wait for navigation to complete and verify we end up on post 2
-    await browser.locator('[data-testid="post-2-page"]').waitFor(navigated)
+    await waitForIdleNetwork()
+    await browser.locator('[data-testid="post-2-page"]').waitFor({ timeout: 10_000 })
   })
 
   test('should remove pending state after shallow routing', async ({ browser }) => {
@@ -63,7 +60,8 @@ test.describe('useLinkStatus', () => {
     await browser.locator('#post-1-link').click()
 
     // Wait for navigation to complete
-    await browser.locator('[data-testid="post-1-page"]').waitFor(navigated)
+    await waitForIdleNetwork()
+    await browser.locator('[data-testid="post-1-page"]').waitFor({ timeout: 10_000 })
 
     // Click post 2 link
     await browser.locator('#post-2-link').click()
@@ -76,7 +74,8 @@ test.describe('useLinkStatus', () => {
 
     // Wait for navigation and verify we're back on home
     // We should be on home because page 2 has not been fully loaded yet when we navigated back
-    await browser.locator('[data-testid="home-link"]').waitFor(navigated)
+    await waitForIdleNetwork()
+    await browser.locator('[data-testid="home-link"]').waitFor({ timeout: 10_000 })
 
     // Pending state should be gone
     expect(await browser.locator('#post-2-loading').count()).toBe(0)
@@ -89,7 +88,8 @@ test.describe('useLinkStatus', () => {
     await browser.locator('#post-1-link').click()
 
     // Wait for navigation to complete
-    await browser.locator('[data-testid="post-1-page"]').waitFor(navigated)
+    await waitForIdleNetwork()
+    await browser.locator('[data-testid="post-1-page"]').waitFor({ timeout: 10_000 })
 
     // Click post 1 link again
     await browser.locator('#post-1-link').click()
@@ -97,7 +97,8 @@ test.describe('useLinkStatus', () => {
     await expect(browser.locator('#post-1-loading')).toHaveText('(Loading)')
 
     // Wait for navigation to complete and verify we're still on post 1
-    await browser.locator('[data-testid="post-1-page"]').waitFor(navigated)
+    await waitForIdleNetwork()
+    await browser.locator('[data-testid="post-1-page"]').waitFor({ timeout: 10_000 })
   })
 
   test('should remove pending state when navigation starts by router.push', async ({ browser }) => {
@@ -116,13 +117,13 @@ test.describe('useLinkStatus', () => {
     expect(await browser.locator('#post-1-loading').count()).toBe(0)
 
     // Wait for navigation to complete and verify we end up on post 2
-    await browser.locator('[data-testid="post-2-page"]').waitFor(navigated)
+    await waitForIdleNetwork()
+    await browser.locator('[data-testid="post-2-page"]').waitFor({ timeout: 10_000 })
   })
 
   test('should remove pending state when server action triggers a redirect', async ({ browser }) => {
     await openPage(browser, next, '/post/1')
-    // `openPage` cannot wait for an idle network, so load the page again.
-    await browser.goto(`${next.url}/post/1`, { waitUntil: 'networkidle' })
+    await waitForIdleNetwork()
     await browser.locator('[data-testid="post-1-page"]').waitFor({ timeout: 10_000 })
 
     // Click post 2 link
@@ -138,6 +139,7 @@ test.describe('useLinkStatus', () => {
     await expect(browser.locator('#post-2-loading')).toHaveCount(0, { timeout: 3000 })
 
     // Wait for navigation to complete and verify we end up on home
-    await browser.locator('[data-testid="home-link"]').waitFor(navigated)
+    await waitForIdleNetwork()
+    await browser.locator('[data-testid="home-link"]').waitFor({ timeout: 10_000 })
   })
 })

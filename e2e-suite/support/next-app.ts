@@ -1,3 +1,4 @@
+import { AsyncResource } from 'node:async_hooks'
 import { fork, type ChildProcess } from 'node:child_process'
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
@@ -9,6 +10,8 @@ export interface NextAppOptions {
   source: string
   /** JSON-safe `nextTestSetup` options. `files` defaults to the source test's directory. */
   setup?: Record<string, unknown>
+  /** `process.env` the source sets at the top of the file, for the app only. */
+  hostEnv?: Record<string, string | undefined>
 }
 
 /** `new FileRef(join(__dirname, path))` of the source test. */
@@ -68,7 +71,7 @@ export interface NextApp {
 }
 
 /** Starts the source test's isolated Next.js app in a child process. */
-export function createNextApp({ source, setup = {} }: NextAppOptions): NextApp {
+export function createNextApp({ source, setup = {}, hostEnv }: NextAppOptions): NextApp {
   let host: ChildProcess | undefined
   let output = ''
   let nextId = 0
@@ -76,12 +79,16 @@ export function createNextApp({ source, setup = {} }: NextAppOptions): NextApp {
   let state: Record<string, unknown> | undefined
   const pending = new Map<number, (reply: HostReply) => void>()
   const callbacks: Array<(...args: unknown[]) => unknown> = []
+  const callbackIds = new Map<(...args: unknown[]) => unknown, number>()
 
   const toArgument = (value: unknown) => {
     if (typeof value !== 'function') return value
-    const callback = value as (typeof callbacks)[number]
-    if (!callbacks.includes(callback)) callbacks.push(callback)
-    return { $callback: callbacks.indexOf(callback) }
+    const callback = value as (...args: unknown[]) => unknown
+    let id = callbackIds.get(callback)
+    if (id === undefined) callbackIds.set(callback, (id = callbackIds.size))
+    // The host's message arrives outside the test, where e2e cancels polling.
+    callbacks[id] = AsyncResource.bind(callback)
+    return { $callback: id }
   }
 
   const runCallback = async ({ callback, call, args }: HostCallback) => {
@@ -143,6 +150,7 @@ export function createNextApp({ source, setup = {} }: NextAppOptions): NextApp {
     async start() {
       host = fork(path.join(import.meta.dirname, 'next-host.cjs'), [source], {
         cwd: repo,
+        env: { ...process.env, ...hostEnv },
         stdio: ['ignore', 'pipe', 'pipe', 'ipc'],
       })
       const collect = (chunk: Buffer) => {
