@@ -15,7 +15,7 @@ The old suite is unchanged and still runs. Porting rules and helpers are in `POR
 Every `.test.ts` and `.test.tsx` file under `test/{e2e,development,production}` that
 opens a browser, directly or through a helper, at b199235d. Two groups are left out:
 
-- `test/production/create-next-app` (96 files): command line tests that share one
+- `test/production/create-next-app` (94 files): command line tests that share one
   optional browser check of a computed style.
 - `test/e2e/next-test`: tests the `next experimental-test` command, which runs
   Playwright itself.
@@ -98,9 +98,11 @@ Kept as they are, unless noted:
 ## Results
 
 The e2e column is one run of the whole suite across parallel sandboxes. The Jest column
-is one pass of each source file on the same build. Its failures for
-`create-next-app-default` and `native-route-go-compiler-rebuild-redbox` come from an
-earlier image without Go and the packed tarballs; both pass on the current one. Jest
+is one pass of each source file on the same build. Two of its failures belong to proven
+ports. `native-route-go-compiler-rebuild-redbox` ran on an earlier image without Go and
+passes on the current one. `create-next-app-default` still fails in Jest, 3 of 3: the
+generated app's dev server crashes after a `@next/swc` version mismatch warning. Why the
+port does not hit this is not known. Jest
 never finishes the three `deployment-skew` files in a sandbox, because of the cleanup
 problem above.
 
